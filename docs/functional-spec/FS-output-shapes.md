@@ -116,11 +116,13 @@ With `--total` it prints exactly one `{"sites":<n>,"files":<m>}` object at every
 `list --size --format=json` prints one object per declaration and citable section site, in the row order of [§FS-list.3.4](FS-list.md#34---size--per-coordinate-lead-and-full-body-measurements):
 
 ```json
-{"id":"ADR-cache","section":null,"kind":"ADR","path":"docs/adr/cache.md","line":7,"stub":false,"defines":null,"duplicate":false,"lead_lines":1,"full_lines":1,"lead_words":1,"full_words":1,"lead_bytes":6,"full_bytes":6}
-{"id":"ADR-cache","section":"front-matter","kind":"ADR","path":"docs/adr/cache.md","line":1,"stub":false,"defines":null,"duplicate":false,"lead_lines":5,"full_lines":5,"lead_words":15,"full_words":15,"lead_bytes":96,"full_bytes":96}
+{"id":"ADR-cache","section":null,"kind":"ADR","path":"docs/adr/cache.md","line":7,"end_line":9,"stub":false,"defines":null,"duplicate":false,"lead_lines":1,"full_lines":1,"lead_words":1,"full_words":1,"lead_bytes":6,"full_bytes":6}
+{"id":"ADR-cache","section":"front-matter","kind":"ADR","path":"docs/adr/cache.md","line":1,"end_line":5,"stub":false,"defines":null,"duplicate":false,"lead_lines":5,"full_lines":5,"lead_words":15,"full_words":15,"lead_bytes":96,"full_bytes":96}
 ```
 
-Its fields, in this order: `project` in a workspace only, with `id` workspace-qualified ([§FS-workspace.8.3](FS-workspace.md#83-grund-list)); `id`, `section`, `kind`, `path`, `line`, `stub`, `defines` and `duplicate`; then a `lead_<unit>`, `full_<unit>` pair per selected unit, in the caller's order, so bare `--size` gives `lines`, `words`, then `bytes`. An unselected unit has no fields, a broken stub's selected measurements are `null`, and no row carries `title` or `refs`. A front-matter coordinate is a row like any section's, after the declaration's row and among its section paths in their order, and its lead and full both measure its slice ([§FS-fields.front-matter.surfaces](FS-fields.md#front-mattersurfaces-what-each-surface-does-with-them)).
+Its fields, in this order: `project` in a workspace only, with `id` workspace-qualified ([§FS-workspace.8.3](FS-workspace.md#83-grund-list)); `id`, `section`, `kind`, `path`, `line`, `end_line`, `stub`, `defines` and `duplicate`; then a `lead_<unit>`, `full_<unit>` pair per selected unit, in the caller's order, so bare `--size` gives `lines`, `words`, then `bytes`. An unselected unit has no fields, a broken stub's selected measurements are `null`, and no row carries `title` or `refs`. A front-matter coordinate is a row like any section's, after the declaration's row and among its section paths in their order, and its lead and full both measure its slice ([§FS-fields.front-matter.surfaces](FS-fields.md#front-mattersurfaces-what-each-surface-does-with-them)).
+
+`end_line` is an integer on every row, whatever units are selected, a broken stub's and a duplicate's included: the inclusive last line of the site that `path` and `line` name ([§FS-list.3.4.span](FS-list.md#34span-where-each-rows-site-ends)), never a measurement. Text size rows ([§FS-list.3.4.3](FS-list.md#343-text-rows)) and the catalog record of [§FS-output-shapes.5](FS-output-shapes.md#5-list---formatjson) carry no end.
 
 ### 5.3 `cover --lines --format=json`
 

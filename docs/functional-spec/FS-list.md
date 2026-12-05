@@ -15,8 +15,8 @@ stub, doc-comment), [§FS-terms.terms.4](FS-terms.md#terms4-scanning-and-project
 [§FS-terms.terms.6](FS-terms.md#terms6-rules-and-directions) (rule), and [§FS-terms.terms.7](FS-terms.md#terms7-values-and-integrations) (value, fetcher, snapshot).
 
 - **coordinate-size** — One row of `--size`, for one declaration or citable
-  section: its lead and full-body measurement, or the site alone where there
-  is nothing to measure.
+  section: its site from first to last line, and its lead and full-body
+  measurement, or the site alone where there is nothing to measure.
 
 ## requirements: What every listing holds to
 
@@ -113,6 +113,9 @@ word stays the `<path>`. Bare `--size` selects `lines,words,bytes`, in that orde
 explicit list is case-sensitive, keeps the caller's order and drops a repeated unit after its
 first occurrence. The units are `lines`, `words` and `bytes` ([§FS-list.3.4.2](FS-list.md#342-units)) and no other:
 an empty item or any other value, `tokens` included, is a CLI-level error ([§FS-list.1.7](FS-list.md#17-size-selector-errors)).
+The `--size` line of `grund list --help` says that `lines` counts non-blank lines, so a
+count beside a row's `line` is not read as the length of its span, which is `line` through
+`end_line` ([§FS-list.3.4.span](FS-list.md#34span-where-each-rows-site-ends)). The unit names and what each measures do not change.
 
 ### 1.6 `--top`
 
@@ -263,6 +266,44 @@ Rows come in [§FS-list.2.4](FS-list.md#24-order)'s order. Every filter applies 
 declarations by its ordinary rule and keeps every section row of a declaration it selects.
 `--top` sorts descending by the lead value of the first requested unit, with normal row order
 as the total tie-break, and leaves out rows without a measurement.
+
+#### 3.4.span: Where each row's site ends
+
+Every size row names one site in one file: `path`, from `line` through `end_line`, both
+one-based and inclusive, so one call joins a read or a diff hunk to the coordinates whose
+sites hold its lines. `end_line` is the last line of the coordinate's source span. It is never
+derived from a measurement: `lines` counts the non-blank lines of the measured string
+([§FS-list.3.4.2](FS-list.md#342-units)), without the blanks and the heading that the span holds, so
+`line + full_lines - 1` is not the end. Row by row:
+
+- A declaration runs from its declaration line through the end of its body
+  ([§FS-declarations.body](FS-declarations.md#body-where-a-declarations-body-ends)), and a Markdown section from its heading through its extent, every
+  deeper heading included, never past its declaration's body ([§FS-declarations.section](FS-declarations.md#section-what-a-section-is)).
+  Blank lines in the span count, the ones before the heading that ends it and the ones at the
+  end of the file included: the span is the file's lines, not the text `show` trims. A
+  declaration heading that the next line's heading ends spans that one line.
+- A Markdown declaration nested in another's body is a site of its own, and the enclosing
+  declaration's span still runs through it, so two rows' spans may overlap. Each site of a
+  duplicated declaration or section keeps its own span, as it keeps its own measurements
+  ([§FS-list.3.4](FS-list.md#34---size--per-coordinate-lead-and-full-body-measurements)).
+- A broken stub's row spans its one line ([§FS-declarations.stubs.verdict](FS-declarations.md#stubsverdict-one-verdict-per-stub-reached-once-per-scan)). A stub that pairs
+  prints its target's rows ([§FS-list.3.4](FS-list.md#34---size--per-coordinate-lead-and-full-body-measurements)), each spanning its site at the target, a target
+  outside the scan as much as one in it ([§FS-declarations.stubs.pairing](FS-declarations.md#stubspairing-how-a-stub-pairs-with-what-it-points-at)).
+- A front-matter coordinate spans its slice: the block from its opening through its closing
+  delimiter, or a key's lines ([§FS-fields.front-matter.coordinates](FS-fields.md#front-mattercoordinates-its-coordinates)). Both lie outside the
+  declaration's body, so the declaration's own span does not reach them.
+- A value-source declaration spans its member slice and a component section its element
+  slice ([§FS-values.2.2.2](FS-values.md#222-reader-fidelity)), an invalid declaration or component as much as a valid one.
+- A source declaration spans its comment or docstring block up to the line before the next
+  declaration line in that block ([§FS-show.2.3.1](FS-show.md#231-what-counts-as-the-comment-block)), and never the code below it; a section in
+  it runs through its extent within that span.
+- An E2E case, which no heading declares, spans line 1 to line 1 at its directory
+  ([§FS-declarations.e2e-case.id](FS-declarations.md#e2e-caseid-a-case-directory-and-the-id-it-declares)).
+
+A span is where the coordinate's source lies, not the run of lines `cover` assigns it
+([§FS-cover.6.2](FS-cover.md#62-ownership-rules)), and the two differ in two places. A nested Markdown declaration takes its
+lines out of the enclosing declaration's owner run but not out of its span. A file's front
+matter belongs to its first declaration without extending that declaration's span.
 
 ## total: `--total`, a count rung
 
