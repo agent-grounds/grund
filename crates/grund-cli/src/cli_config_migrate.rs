@@ -303,14 +303,22 @@ fn render_migrate_members(
 }
 
 /// §FS-config-migrate.5.3: the distinct Project map note survives both modes.
+/// Where the candidate has a code bullet the note appends that its subject moves
+/// too, keeping the 0.23.0 note whole as its prefix
+/// (§FS-errors.requirements.prefix-windows).
 fn render_migrate_project_map(
     report: &MigrateReport,
     out: &mut impl std::io::Write,
 ) -> std::io::Result<()> {
     if report.code_row_note {
+        let bullet = if report.code_bullet_note {
+            ", and that init also names those places in the code bullet of its Citation directions"
+        } else {
+            ""
+        };
         writeln!(
             out,
-            "note: the next grund init adds a `code` row to the AGENTS.md Project map, because the complement's places are now listed; grund check reports the block stale until then"
+            "note: the next grund init adds a `code` row to the AGENTS.md Project map, because the complement's places are now listed; grund check reports the block stale until then{bullet}"
         )?;
     }
     Ok(())

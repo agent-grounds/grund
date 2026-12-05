@@ -43,6 +43,10 @@ pub struct MigrateReport {
     /// Whether the complement gained places, which the next `grund init` adds
     /// to the Project map (§FS-config-migrate.5.3).
     pub code_row_note: bool,
+    /// Whether the candidate's Citation directions also carry a bullet for the
+    /// complement, whose subject that `grund init` then names by its places, so
+    /// the note says so too (§FS-config-migrate.5.3).
+    pub code_bullet_note: bool,
     /// The version-2 file, without the listed comments, when there is one
     /// (§FS-config-migrate.2.1).
     pub candidate: Option<String>,

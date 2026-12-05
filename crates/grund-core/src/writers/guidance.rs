@@ -15,9 +15,9 @@ use crate::grammar::{
 use crate::model::{Catalog, ExpectedEntrypoint, ExpectedSection, ScopedExpectation};
 use crate::sources::path_is_dir;
 use crate::templates::{
-    ConversationSurface, Layout, WorkspaceGuidance, citation_directions_placeholder,
-    citation_directions_section, clickable_citations_section, declaration_shapes_section,
-    render_agents_append_block,
+    ConversationSurface, DirectionsSpelling, Layout, WorkspaceGuidance,
+    citation_directions_placeholder, citation_directions_section, clickable_citations_section,
+    declaration_shapes_section, render_agents_append_block,
 };
 
 /// The validated chapter rules a run renders (§FS-init.2.3.5): the catalog
@@ -116,10 +116,14 @@ impl<'a> Guidance<'a> {
     /// The root entrypoint's five generated sections, rendered for `path`'s
     /// surface (§FS-init.2.3.6); a section with no content is expected absent.
     /// They are what `config migrate`'s guidance gate refuses a change to
-    /// (§FS-config-migrate.5.3); `check` compares the whole block. The grounding
-    /// setting the citation directions name is spelled in config `grammar`
-    /// (§FS-config-migrate.5.3).
-    pub(crate) fn generated_sections(&self, path: &Path, grammar: u32) -> Vec<ExpectedSection> {
+    /// (§FS-config-migrate.5.3); `check` compares the whole block. The citation
+    /// directions are rendered in `spelling`: the grounding setting's grammar and
+    /// the complement's subject (§FS-config-migrate.5.3).
+    pub(crate) fn generated_sections(
+        &self,
+        path: &Path,
+        spelling: &DirectionsSpelling,
+    ) -> Vec<ExpectedSection> {
         let project = self.config.project();
         let mut sections = vec![
             ExpectedSection {
@@ -127,7 +131,7 @@ impl<'a> Guidance<'a> {
                 noun: "citation directions".into(),
                 bytes: self
                     .layout
-                    .root_citation_directions_in(project, &self.run, grammar)
+                    .root_citation_directions_in(project, &self.run, spelling)
                     .unwrap_or_default(),
             },
             ExpectedSection {

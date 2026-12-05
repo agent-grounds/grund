@@ -35,6 +35,7 @@ mod assets;
 mod citation_directions;
 mod citation_grounding;
 mod clickable_citations;
+mod directions_spelling;
 mod scoped_guidance;
 
 pub use assets::{
@@ -55,9 +56,10 @@ pub(crate) use assets::{
     REQ_README_TEMPLATE, Template, render_grund_toml, render_scaffold_id_shapes,
 };
 pub(crate) use citation_directions::{
-    citation_directions_placeholder, citation_directions_section,
+    citation_directions_placeholder, citation_directions_section, row_has_bullet,
 };
 pub(crate) use clickable_citations::{ConversationSurface, clickable_citations_section};
+pub(crate) use directions_spelling::DirectionsSpelling;
 pub(crate) use scoped_guidance::{Layout, declaration_shapes_section};
 
 // What another component's tests read (§AR-core-module-layout.1.3): the

@@ -11,6 +11,7 @@ use crate::checker::{configured_rule_sentences, declared_workspace_vocabulary};
 use crate::config::Config;
 use crate::model::ExpectedSection;
 use crate::scanner::{CANONICAL_AGENT_ENTRYPOINT, scan_tree};
+use crate::templates::DirectionsSpelling;
 use crate::workspace::{declared_member_schemas, populate_workspace_boundary};
 
 /// The root block `init` would write, reduced to its version and its five
@@ -22,23 +23,28 @@ pub(crate) struct RootGuidance {
 }
 
 /// One config's root guidance as the guidance gate compares it
-/// (§FS-config-migrate.5.3): the generated sections with the grounding
-/// setting spelled in the grammar asked for, beside the config's own version and
-/// the citation directions it renders in that version, as `init` writes them.
+/// (§FS-config-migrate.5.3): the generated sections with the citation
+/// directions in the spelling asked for, beside the config's own spelling and
+/// the citation directions it renders in it, as `init` writes them.
 #[derive(Clone, Debug)]
 pub(crate) struct ComparedGuidance {
-    /// The config's own version: the grammar its `init` spells the setting in.
-    pub(crate) grammar: u32,
+    /// The config's own spelling: the grammar its `init` spells the grounding
+    /// setting in, and its complement's subject.
+    pub(crate) spelling: DirectionsSpelling,
     pub(crate) guidance: RootGuidance,
     pub(crate) live_directions: String,
 }
 
 /// §FS-config-migrate.5.3: the root `AGENTS.md` block of `config`, with the
 /// chapter rules read from the tree as `init` reads them, or none where the
-/// scan or a rule fails, which `check` reports on its own. `grammar` spells the
-/// citation directions' grounding setting, the config's own version where it is
-/// `None` (§FS-config-migrate.5.3); one scan serves both spellings.
-pub(crate) fn root_guidance(mut config: Config, grammar: Option<u32>) -> ComparedGuidance {
+/// scan or a rule fails, which `check` reports on its own. `spelling` spells the
+/// citation directions' grounding setting and the complement's subject, the
+/// config's own where it is `None` (§FS-config-migrate.5.3); one scan serves
+/// both spellings.
+pub(crate) fn root_guidance(
+    mut config: Config,
+    spelling: Option<&DirectionsSpelling>,
+) -> ComparedGuidance {
     let _ = populate_workspace_boundary(&mut config);
     let config = &config;
     let scanned = config
@@ -68,17 +74,17 @@ pub(crate) fn root_guidance(mut config: Config, grammar: Option<u32>) -> Compare
                 subjects: &rules.subjects,
             }),
     );
-    let own = config.project().version;
+    let own = DirectionsSpelling::of(config.project());
     let path = config.root.join(CANONICAL_AGENT_ENTRYPOINT);
     ComparedGuidance {
-        grammar: own,
         guidance: RootGuidance {
             version: guidance.version,
-            sections: guidance.generated_sections(&path, grammar.unwrap_or(own)),
+            sections: guidance.generated_sections(&path, spelling.unwrap_or(&own)),
         },
         live_directions: guidance
             .layout
             .root_citation_directions(config.project(), config.run())
             .unwrap_or_default(),
+        spelling: own,
     }
 }

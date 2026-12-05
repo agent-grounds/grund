@@ -14,6 +14,7 @@ use super::citation_directions::{
     scoped_citation_directions,
 };
 use super::citation_grounding::row_has_grounding_clause;
+use super::directions_spelling::DirectionsSpelling;
 
 /// The root destination: the root entrypoint's own block (§FS-init.2.3.5).
 const ROOT: &str = "";
@@ -100,15 +101,15 @@ impl Layout {
         root_citation_directions(project, run, &|row| self.lands(row, ROOT))
     }
 
-    /// [`Self::root_citation_directions`] with the grounding setting spelled in
-    /// config `grammar`, for `config migrate`'s comparison (§FS-config-migrate.5.3).
+    /// [`Self::root_citation_directions`] in `spelling`, for `config migrate`'s
+    /// comparison (§FS-config-migrate.5.3).
     pub(crate) fn root_citation_directions_in(
         &self,
         project: &Project,
         run: &Run,
-        grammar: u32,
+        spelling: &DirectionsSpelling,
     ) -> Option<String> {
-        root_citation_directions_in(project, run, &|row| self.lands(row, ROOT), grammar)
+        root_citation_directions_in(project, run, &|row| self.lands(row, ROOT), spelling)
     }
 
     /// The `### Declaration shapes` of `dir`'s block, `None` when no kind with a

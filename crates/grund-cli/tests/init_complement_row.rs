@@ -189,7 +189,6 @@ fn a_migrated_complement_row_says_it_is_the_complement() {
 /// moves too; after `init` the bullet names the places, `docs/` holding the `FS`
 /// home, and `check` passes (§FS-config-migrate.5.3, §FS-init.2.3.5).
 #[test]
-#[ignore = "red until #1502 names the complement's places in its bullet and its migrate note; implement removes this"]
 fn migrating_with_code_rules_names_the_places_after_init() {
     let config = format!("{V1_RHEI_SHAPED}[citations.code]\nshould = [\"FS\"]\n");
     let target = v1_tree("complement-row-directions", &config);
@@ -275,7 +274,6 @@ fn the_complement_title_is_rendered_not_configured() {
 /// agent-grounds/grund#1502: an untitled version-2 complement with a file and a
 /// folder names both in its bullet, as its map row does (§FS-init.2.3.5).
 #[test]
-#[ignore = "red until #1502 names the complement's places in its bullet; implement removes this"]
 fn an_untitled_v2_complement_names_its_places_in_its_bullet() {
     let target = v2_tree("complement-row-bullet", V2_UNTITLED);
     succeeds(&["init"], &target);

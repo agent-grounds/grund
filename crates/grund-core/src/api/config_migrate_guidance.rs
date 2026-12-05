@@ -3,56 +3,73 @@
 //! the candidate, and a difference in the block's version or in one of the
 //! five generated sections is a refusal. Every other difference passes: it
 //! describes the config, and `grund check` reports it until `grund init` runs.
-//! The grounding setting the citation directions name is compared in one
-//! grammar (§FS-config-migrate.5.3).
+//! The citation directions are compared in the candidate's spelling: the
+//! grounding setting they name in one grammar, and the complement's subject
+//! from the candidate's places (§FS-config-migrate.5.3).
 
 use crate::config::migrate::{Located, MigrateRefusal, RefusalAnchor};
 use crate::config::{Invocation, Selection, config_at, with_config_text};
+use crate::templates::{DirectionsSpelling, row_has_bullet};
 use crate::writers::{ComparedGuidance, RootGuidance, root_guidance};
 
 const KEEP: &str = "none keeps the generated guidance; keep version 1 until that";
 
-/// The noun of the one generated section whose config grammar is compared in
-/// one grammar (§FS-config-migrate.5.3), which the report gate reads back
-/// from a stale finding (§FS-config-migrate.5.2).
+/// The noun of the one generated section compared in the candidate's spelling
+/// (§FS-config-migrate.5.3), which the report gate reads back from a stale
+/// finding (§FS-config-migrate.5.2).
 pub(super) const DIRECTIONS: &str = "citation directions";
 
 /// What the guidance gate found: its refusals, and whether it passed the root
-/// citation directions section only because the grounding setting is compared
-/// in one grammar (§FS-config-migrate.5.3), which the report gate then drops
-/// the stale finding for (§FS-config-migrate.5.2).
+/// citation directions section only because it is compared in the candidate's
+/// spelling (§FS-config-migrate.5.3), which the report gate then drops the
+/// stale finding for (§FS-config-migrate.5.2).
 #[derive(Debug)]
 pub(super) struct GuidanceGate {
     pub(super) refusals: Vec<MigrateRefusal>,
-    pub(super) directions_in_one_grammar: bool,
+    pub(super) directions_spelled_apart: bool,
 }
 
 /// The guidance gate of the candidate against the file, or `None` when either
 /// config does not load, which the report gate then says. The file as read is
-/// rendered with the grounding setting in the candidate's grammar
-/// (§FS-config-migrate.5.3), so the refusal's `- ` lines show what is
-/// compared rather than a spelling the comparison set aside.
+/// rendered in the candidate's spelling, the grounding setting in its grammar
+/// and the complement's subject from its places (§FS-config-migrate.5.3), so
+/// the refusal's `- ` lines show what is compared rather than a spelling the
+/// comparison set aside.
 pub(super) fn guidance_gate(
     located: &Located,
     candidate: &str,
     value_lines: &[(String, usize)],
 ) -> Option<GuidanceGate> {
-    let render = |grammar: Option<u32>| {
+    let render = |spelling: Option<&DirectionsSpelling>| {
         let invocation = Invocation::new(&located.root, false, Selection::Project);
         config_at(&located.root, &located.root, None, &invocation)
             .ok()
-            .map(|config| root_guidance(config, grammar))
+            .map(|config| root_guidance(config, spelling))
     };
     let after = with_config_text(&located.file, candidate, || render(None))?;
-    let before = render(Some(after.grammar))?;
+    let before = render(Some(&after.spelling))?;
     Some(GuidanceGate {
         refusals: refusals(&before.guidance, &after.guidance, value_lines),
-        directions_in_one_grammar: spelled_apart(&before, &after),
+        directions_spelled_apart: spelled_apart(&before, &after),
+    })
+}
+
+/// §FS-config-migrate.5.3: whether the candidate's Citation directions carry a
+/// bullet for the complement, whose subject the next `grund init` names by the
+/// places the note announces, so the note says that too; `false` where the
+/// candidate does not load.
+pub(super) fn complement_bullet(located: &Located, candidate: &str) -> bool {
+    with_config_text(&located.file, candidate, || {
+        let invocation = Invocation::new(&located.root, false, Selection::Project);
+        config_at(&located.root, &located.root, None, &invocation).is_ok_and(|config| {
+            let project = config.project();
+            row_has_bullet(project, project.schema.complement_name())
+        })
     })
 }
 
 /// §FS-config-migrate.5.3: whether the root citation directions differ as
-/// `init` writes them and are equal once the setting is spelled in one grammar.
+/// `init` writes them and are equal once both are in the candidate's spelling.
 pub(super) fn spelled_apart(before: &ComparedGuidance, after: &ComparedGuidance) -> bool {
     let compared = |side: &ComparedGuidance| {
         side.guidance

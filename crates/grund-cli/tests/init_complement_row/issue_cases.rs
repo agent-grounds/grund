@@ -137,7 +137,6 @@ fn version(block: &str) -> u32 {
 
 /// Case D: version 2, an untitled complement listing `src` and `tests`.
 #[test]
-#[ignore = "red until #1502 names the complement's places in its bullet; implement removes this"]
 fn case_d_the_bullet_names_the_complements_folders() {
     let target = issue_tree("complement-subject-d", &issue_v2(CODE_FOLDERS));
     succeeds(&["init"], &target);
@@ -156,7 +155,6 @@ fn case_d_the_bullet_names_the_complements_folders() {
 
 /// Case T: case D titled. The title stays in the map row, out of the bullet.
 #[test]
-#[ignore = "red until #1502 names the complement's places in its bullet; implement removes this"]
 fn case_t_the_title_stays_out_of_the_bullet() {
     let titled =
         format!("{CODE_FOLDERS}[presentation.kinds.code]\ntitle = \"Sources and tests\"\n");
@@ -182,7 +180,6 @@ fn case_t_the_title_stays_out_of_the_bullet() {
 /// Migration refuses nothing and says the bullet moves; `docs/` holds both
 /// homes, so the bullet leaves their files out (§FS-config-migrate.5.3).
 #[test]
-#[ignore = "red until #1502 names the complement's places in its bullet and its migrate note; implement removes this"]
 fn case_m_a_migrated_include_is_named_in_the_bullet() {
     let target = issue_tree("complement-subject-m", ISSUE_V1);
     succeeds(&["init"], &target);
@@ -217,7 +214,6 @@ fn case_m_a_migrated_include_is_named_in_the_bullet() {
 /// A version-2 complement place that holds another row's home: `docs` around
 /// `docs/fs` and `docs/ar` (§FS-config-v2.schema.places.ownership).
 #[test]
-#[ignore = "red until #1502 names the complement's places in its bullet; implement removes this"]
 fn a_place_holding_another_rows_home_leaves_its_files_out() {
     let code = "[schema.kinds.code]\nfolders = [\"docs\", \"src\"]\n";
     let target = issue_tree("complement-subject-holds", &issue_v2(code));
@@ -252,7 +248,6 @@ fn case_n_without_places_the_bullet_stays_outside_the_map() {
 /// no Project map, and names the places there too; the root's pointer still
 /// names the row `code` (§FS-init.2.3.5).
 #[test]
-#[ignore = "red until #1502 names the complement's places in its bullet; implement removes this"]
 fn case_s_the_scoped_bullet_names_the_places() {
     let target = scoped_tree("complement-subject-s");
     succeeds(&["init"], &target);
@@ -273,7 +268,6 @@ fn case_s_the_scoped_bullet_names_the_places() {
 /// heading in each file, the old bullet in `src/AGENTS.md` — every block is
 /// outdated against v54 until one `grund init`.
 #[test]
-#[ignore = "red until #1502 moves the block to v51-v54; implement removes this"]
 fn a_v50_block_under_complement_places_reads_outdated() {
     let target = scoped_tree("complement-subject-outdated");
     let config = fs::read_to_string(target.join("grund.toml")).expect("read grund.toml");

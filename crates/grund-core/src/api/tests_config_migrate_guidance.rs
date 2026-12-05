@@ -12,6 +12,7 @@ use super::config_migrate::root_directions;
 use super::config_migrate_guidance::{guidance_gate, refusals, spelled_apart};
 use crate::config::migrate::{GateResult, Located, MigrateOutcome};
 use crate::model::ExpectedSection;
+use crate::templates::DirectionsSpelling;
 use crate::testing::{test_root, write};
 use crate::writers::{ComparedGuidance, RootGuidance};
 use crate::{MigrateOpts, config_migrate};
@@ -31,7 +32,10 @@ fn bullet(version: u32) -> String {
 /// compared, the grounding setting spelled in the candidate's grammar.
 fn side(grammar: u32, live: &str, compared: &str) -> ComparedGuidance {
     ComparedGuidance {
-        grammar,
+        spelling: DirectionsSpelling {
+            grammar,
+            complement: String::new(),
+        },
         guidance: RootGuidance {
             version: 47,
             sections: vec![ExpectedSection {
@@ -184,7 +188,6 @@ fn candidate(root: &std::path::Path) -> String {
 /// spelled from the candidate on both sides: no refusal, and the gate says it
 /// passed the section that way, which the report gate's drop reads.
 #[test]
-#[ignore = "red until #1502 spells the complement's subject from the candidate's places; implement removes this"]
 fn the_complement_subject_passes_in_the_candidates_spelling() {
     let root = included_tree("spelling");
     let located = Located::new(
@@ -195,7 +198,7 @@ fn the_complement_subject_passes_in_the_candidates_spelling() {
     let gate = guidance_gate(&located, &candidate(&root), &[]).expect("both configs load");
     assert!(gate.refusals.is_empty(), "{:?}", gate.refusals);
     assert!(
-        gate.directions_in_one_grammar,
+        gate.directions_spelled_apart,
         "the candidate's bullet names the complement's places, the version-1 one does not"
     );
 }

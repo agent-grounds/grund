@@ -1,5 +1,5 @@
 <!-- BEGIN GRUND MANAGED BLOCK -->
-## Grounding with grund (block v49)
+## Grounding with grund (block v53)
 
 These rules cover the files under `src/`; the rest of this project's grund guidance is in the root `AGENTS.md`.
 
@@ -7,7 +7,7 @@ These rules cover the files under `src/`; the rest of this project's grund guida
 
 `must`/`never` are `grund check` errors; `should`/`avoid` are suggestions (`grund check --suggestions`).
 
-- Each source file outside the Project map (**code**) that cites anything must cite FS.
+- Each source file in **src/app/, src/lib/** that cites anything must cite FS.
 Anything not listed above is allowed.
 
 ### Scoped guidance
