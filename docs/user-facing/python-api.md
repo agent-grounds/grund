@@ -51,7 +51,7 @@ The full inventory implements
 | `show_batch(queries=None, *, mode="lead", globs=())` | `BatchResult`: ordered records with query, nullable result/failure, note, cautions |
 | `refs(id=None, *, section=None, descendants=False, globs=(), from_=None)` | `RefsResult`: hits, scan errors, note, kind title, file summaries, site/file totals, cautions |
 | `list_ids(*, kinds=(), projects=(), unused=False, selector=None, globs=())` | `ListResult`: entries, kind summaries, scan errors, note, cautions |
-| `list_sizes(*, kinds=(), projects=(), unused=False, selector=None, globs=(), units=("lines","words","bytes"), top=None)` | `SizesResult`: ordered lead/full measurements, scan errors, note, cautions |
+| `list_sizes(*, kinds=(), projects=(), unused=False, selector=None, globs=(), units=("lines","words","bytes"), top=None)` | `SizesResult`: entries, each with its site's `line` and `end_line` (its last line, inclusive) and ordered lead/full measurements, scan errors, note, cautions |
 | `cover(*, text=False, lines=(), globs=())` | `CoverResult` or `CoverTextResult`: file-grouped coverage, scan errors, note, cautions; with non-empty `lines`, `CoverLinesResult`: one ownership record per range, scan errors, cautions |
 | `fmt(*, write=False, marker=False, cross_refs=False)` | `FmtResult`: changes (each with its `counts` per kind and a lock row's `lock_file`), scan errors, refused writes, cautions |
 | `propose_id(kind, title, *, width=3)` | `IdProposal`: ID, kind, nullable number/home hints, slug, cautions |

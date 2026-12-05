@@ -12,7 +12,7 @@ use crate::model::{
     Declaration, FileRecords, Finding, Id, SectionInfo, format_path, paired_declarations,
     sort_path_key,
 };
-use crate::resolver::{load_reported_workspace_context, point_body_pair};
+use crate::resolver::{load_reported_workspace_context, point_body_pair, point_site_end};
 use crate::scanner::api_scan_error;
 
 pub use super::size_output::{ListSizeEntry, ListSizeMeasurement, ListSizeOpts, ListSizeOutput};
@@ -245,6 +245,8 @@ fn list_sizes_run(opts: ListSizeOpts, cautions: &mut Vec<Finding>) -> Result<Lis
                 .section
                 .map(|(_, info)| info.line)
                 .unwrap_or(row.declaration.line),
+            // §FS-list.3.4.span: the site's recorded end, beside the start it pairs with.
+            end_line: point_site_end(row.files, row.declaration, row.section),
             stub: row.broken_stub,
             defines: row
                 .declaration

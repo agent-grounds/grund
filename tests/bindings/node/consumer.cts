@@ -10,6 +10,9 @@ async function consume() {
   const errors: readonly api.Finding[] = report.report.errors;
   // @ts-expect-error readonly TS result
   report.runCautions = [];
-  return errors;
+  // §FS-distribution.3.2.2: the CJS size entry carries the same readonly `endLine`.
+  const entry: api.SizeEntry = (await api.listSizes({ units: ['lines'] })).entries[0]!;
+  const endLine: number = entry.endLine;
+  return [errors, endLine] as const;
 }
 void consume;

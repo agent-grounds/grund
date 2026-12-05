@@ -392,6 +392,9 @@ impl View<'_> {
             None => (decl.lead.clone(), decl.full.clone()),
         };
         if size {
+            // §FS-list.3.4.span: the site's last line, from the facts and the bytes.
+            row["end_line"] =
+                json!(s.map_or_else(|| self.m.decl_end(d), |s| self.m.section_end(s)));
             let (lead, full) = (lead.as_deref().map(measure), full.as_deref().map(measure));
             row["measurements"] = json!(["lines", "words", "bytes"].iter().enumerate().map(|(i, unit)|
                 json!({"unit":unit,"lead":lead.map(|m| m[i]),"full":full.map(|m| m[i])})).collect::<Vec<_>>());

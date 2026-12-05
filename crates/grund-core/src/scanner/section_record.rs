@@ -90,6 +90,7 @@ fn record_section_heading(
         value_root,
         relative: false,
         front_matter: None,
+        value_end: None,
     };
     // §AR-scanner.2.2.3: a path is recorded once, by the first heading that claims it; later
     // claimants go to `duplicate_sections` so §FS-declarations.checks.duplicate-section can name

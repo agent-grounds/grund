@@ -103,9 +103,7 @@ pub(crate) fn title_has_sections(text: &str) -> bool {
 pub(super) fn assign_declaration_bodies(findings: &mut Catalog, record: &FileRecord) {
     for decl in findings.declarations.values_mut().flatten() {
         decl.body_start = decl.line;
-        decl.body_end = record
-            .heading_at(decl.line)
-            .map_or(decl.line, |heading| heading.end.max(decl.line));
+        decl.body_end = record.declaration_end(decl.line);
         decl.body_has_content = !decl.is_stub && body_has_content(record, decl.line, decl.body_end);
     }
 }

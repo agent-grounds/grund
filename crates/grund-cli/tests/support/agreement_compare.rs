@@ -193,6 +193,8 @@ pub fn compare_cli(question: &Question, cli: &Output, host: &Value, errors: &mut
                 "kind",
                 "path",
                 "line",
+                // §FS-list.3.4.span: the host's end is the CLI's, row for row.
+                "end_line",
                 "stub",
                 "defines",
                 "duplicate",

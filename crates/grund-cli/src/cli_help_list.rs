@@ -18,7 +18,9 @@ fn print_list_help() {
     println!(
         "Stub-and-inline pairs collapse to one line; a duplicate-declared ID gets a line per home."
     );
-    println!("Size mode adds every citable section and reports selected lead/full measurement pairs.");
+    println!("Size mode adds every citable section and reports selected lead/full measurement pairs;");
+    // §FS-list.3.4.span: the site's inclusive last line, never a measurement.
+    println!("its JSON rows also carry `end_line`, the last line of each coordinate's site.");
     println!();
     println!("Options:");
     println!("  --kind KIND[,KIND]  only selected kinds; repeatable       e.g. grund list --kind FS,AR");
@@ -36,7 +38,10 @@ fn print_list_help() {
     println!(
         "  --total             only the count of the rows             e.g. grund list --glob 'FS-*' --total"
     );
-    println!("  --size[=lines,words,bytes]  coordinate lead/full sizes; bare selects all three units");
+    // §FS-list.1.5: `lines` counts non-blank lines; the span is `line` to `end_line`.
+    println!(
+        "  --size[=lines,words,bytes]  coordinate lead/full sizes (`lines` counts non-blank lines); bare selects all three units"
+    );
     println!("  --top N             largest N leads by the first selected unit; requires --size");
     println!(
         "  --format text|json   text (default) is the table on stdout; json emits NDJSON (adds `refs` count)."

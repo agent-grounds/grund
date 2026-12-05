@@ -38,7 +38,7 @@ try {
   } else if (operation === 'listSizes') {
     for (const e of result.entries) {
       const row = { ...(e.project === null ? {} : { project: e.project }), id: e.id,
-        section: e.section, kind: e.kind, path: e.path, line: e.line,
+        section: e.section, kind: e.kind, path: e.path, line: e.line, end_line: e.endLine,
         stub: e.stub, defines: e.defines, duplicate: e.duplicate };
       for (const m of e.measurements) {
         row['lead_' + m.unit] = m.lead; row['full_' + m.unit] = m.full;

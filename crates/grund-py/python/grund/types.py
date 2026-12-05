@@ -251,6 +251,7 @@ class SizeEntry:
     kind: str
     path: str
     line: int
+    end_line: int
     stub: bool
     defines: str | None
     duplicate: bool

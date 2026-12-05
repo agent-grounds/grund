@@ -454,7 +454,7 @@ for the affected clients.
 | [Config explain](docs/user-facing/explain.md) | what a key or a check code means and what clears a finding, from the grund you run, in your config's version — [runnable example](examples/config-explain/) |
 | [Migrating to version 2](docs/user-facing/migrating.md) | preview, repairs, preserving listed comments, and a workspace block with `include_root = false` — [runnable example](examples/migrate/) |
 | [Structure and IDs](docs/user-facing/structure.md) | kinds, ID schemes, citation syntax, inline declarations, front matter — [runnable example](examples/front-matter/) |
-| [Querying grund](docs/user-facing/querying.md) | selectors, batch reads, `refs`, `cover` — [runnable example](examples/refs-unused/) of `refs` on what nothing cites |
+| [Querying grund](docs/user-facing/querying.md) | selectors, batch reads, `refs`, `cover` — [runnable example](examples/refs-unused/) of `refs` on what nothing cites, and [one](examples/coordinate-spans/) of every point's first and last line in one `list --size` call |
 | [Reviewing code](docs/user-facing/reviewing.md) | a citation's blast radius, diff recipes |
 | [Chapter rules](docs/user-facing/rules.md) | checked rules in controlled English — [runnable example](examples/rules/) |
 | [Sources](docs/user-facing/sources.md) | which files a version-2 project reads, and which comments declare, and which Markdown fences have their citations read — [runnable example](examples/sources/), [diagram fences](examples/fenced-citations/) |

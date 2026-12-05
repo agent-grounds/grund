@@ -62,6 +62,10 @@ class NodeConsumerTests(unittest.TestCase):
     def test_coordinate_globs_note_and_refusal(self):
         self.assertEqual("", self.rehearsal.run("globs.mjs"))
 
+    # §FS-list.3.4.span: each size entry's endLine is the CLI row's end_line.
+    def test_size_entries_carry_the_end_line(self):
+        self.assertEqual("", self.rehearsal.run("spans.mjs"))
+
     # §FS-coordinate-globs.bindings.options: refs takes globs or from, and cover takes globs.
     def test_citation_site_globs_and_from(self):
         self.assertEqual("", self.rehearsal.run("citation_sites.mjs"))
