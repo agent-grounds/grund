@@ -3,13 +3,16 @@
 //! never `Declaration`, whether `grund config migrate --to 2` made it from a
 //! version-1 `[scan] include` (agent-grounds/grund#782) or a version-2 file wrote
 //! it directly. A configured title wins, every other untitled row still reads
-//! `Declaration`, and the citation-directions subject does not move
-//! (§FS-init.2.3.5), so the migration's guidance comparison
-//! (§FS-config-migrate.5.3) passes as it did.
+//! `Declaration`. Once the complement lists places its citation-directions
+//! bullet names them too, so the block stops placing that row's files outside
+//! the map (§FS-init.2.3.5, agent-grounds/grund#1502), and the migration's
+//! guidance comparison spells that subject from the candidate
+//! (§FS-config-migrate.5.3), so it passes as it did.
 //!
 //! These are not golden cases under `tests/e2e/cases/`: the reported path is
 //! three commands on one tree — `init`, `config migrate --to 2 --write`, `init` —
-//! and a golden case runs one.
+//! and a golden case runs one. The scoped case and the outdated block run here
+//! too, because a golden case cannot be held back until #1502's fix exists.
 
 use std::fs;
 use std::path::{Path, PathBuf};
@@ -27,6 +30,14 @@ const COMPLEMENT_TITLE: &str = "Every scanned file no other row claims";
 const MIGRATE_NOTE: &str = "note: the next grund init adds a `code` row to the AGENTS.md \
                             Project map, because the complement's places are now listed; \
                             grund check reports the block stale until then";
+
+/// The same note where the candidate has a `code` rule: the 0.23.0 text whole as
+/// its prefix, the bullet's clause appended (§FS-config-migrate.5.3).
+const MIGRATE_NOTE_WITH_BULLET: &str = "note: the next grund init adds a `code` row to the \
+                                        AGENTS.md Project map, because the complement's places \
+                                        are now listed; grund check reports the block stale \
+                                        until then, and that init also names those places in \
+                                        the code bullet of its Citation directions";
 
 /// A version-1 config shaped like rhei's: one `FS` folder, and a `[scan] include`
 /// that lists files and folders beyond it. Version 1 has no field for the
@@ -73,9 +84,13 @@ should = ["FS"]
 /// The complement's row in that config, less its title.
 const V2_PLACES: &str = "- [build.gradle](build.gradle), [src/](src)";
 
-/// The directions bullet for an untitled complement, before the fix and after.
-const UNTITLED_SUBJECT_LINE: &str =
-    "- Each source file outside the Project map (**code**) that cites anything should cite FS.";
+/// The directions bullet for that complement: its places, as the map row
+/// labels them (§FS-init.2.3.5).
+const PLACES_SUBJECT_LINE: &str =
+    "- Each source file in **build.gradle, src/** that cites anything should cite FS.";
+
+/// The subject §FS-init.2.3.5 keeps for a complement with no places only.
+const OUTSIDE_THE_MAP: &str = "outside the Project map";
 
 fn v1_tree(name: &str, config: &str) -> PathBuf {
     let target = workdir(name);
@@ -145,7 +160,10 @@ fn map_rows(target: &Path) -> Vec<String> {
 fn a_migrated_complement_row_says_it_is_the_complement() {
     let target = v1_tree("complement-row-migrated", V1_RHEI_SHAPED);
     succeeds(&["init"], &target);
-    succeeds(&["config", "migrate", "--to", "2", "--write"], &target);
+    let migrate = succeeds(&["config", "migrate", "--to", "2", "--write"], &target);
+    // No `code` rule, no bullet: the note ends where 0.23.0's did (§FS-config-migrate.5.3).
+    let report = String::from_utf8_lossy(&migrate.stderr);
+    assert!(report.lines().any(|line| line == MIGRATE_NOTE), "{report}");
     succeeds(&["init"], &target);
 
     let rows = map_rows(&target);
@@ -167,14 +185,21 @@ fn a_migrated_complement_row_says_it_is_the_complement() {
 }
 
 /// The migration writes no title for the complement, and a config with
-/// `[citations.code]` rules migrates without refusal: the directions section is
-/// the same before and after, because the subject keeps `(**code**)`.
+/// `[citations.code]` rules migrates without refusal, its note saying the bullet
+/// moves too; after `init` the bullet names the places, `docs/` holding the `FS`
+/// home, and `check` passes (§FS-config-migrate.5.3, §FS-init.2.3.5).
 #[test]
-fn migrating_with_code_rules_keeps_the_directions_section() {
+#[ignore = "red until #1502 names the complement's places in its bullet and its migrate note; implement removes this"]
+fn migrating_with_code_rules_names_the_places_after_init() {
     let config = format!("{V1_RHEI_SHAPED}[citations.code]\nshould = [\"FS\"]\n");
     let target = v1_tree("complement-row-directions", &config);
     succeeds(&["init"], &target);
     let before = section(&agents(&target), "Citation directions");
+    assert!(
+        before.iter().any(|line| line
+            == "- Each source file outside the Project map (**code**) that cites anything should cite FS."),
+        "version 1 lists no complement places: {before:#?}"
+    );
 
     let migrate = succeeds(&["config", "migrate", "--to", "2", "--write"], &target);
     let report = String::from_utf8_lossy(&migrate.stderr);
@@ -182,7 +207,10 @@ fn migrating_with_code_rules_keeps_the_directions_section() {
         !report.contains("refused:"),
         "the migration refused: {report}"
     );
-    assert!(report.contains(MIGRATE_NOTE), "no row note: {report}");
+    assert!(
+        report.lines().any(|line| line == MIGRATE_NOTE_WITH_BULLET),
+        "no row note naming the bullet: {report}"
+    );
     let migrated = fs::read_to_string(target.join("grund.toml")).expect("read grund.toml");
     assert!(migrated.contains(MIGRATED_CODE_ROW), "{migrated}");
     assert!(
@@ -192,9 +220,14 @@ fn migrating_with_code_rules_keeps_the_directions_section() {
 
     succeeds(&["init"], &target);
     let after = section(&agents(&target), "Citation directions");
-    assert_eq!(after, before);
     assert!(
-        after.iter().any(|line| line == UNTITLED_SUBJECT_LINE),
+        after.iter().any(|line| line
+            == "- Each source file in **AGENTS.md, README.md, docs/, crates/, scripts/** that no \
+                other row claims and that cites anything should cite FS."),
+        "{after:#?}"
+    );
+    assert!(
+        !after.iter().any(|line| line.contains(OUTSIDE_THE_MAP)),
         "{after:#?}"
     );
     succeeds(&["check"], &target);
@@ -217,7 +250,7 @@ fn an_untitled_v2_complement_row_says_it_is_the_complement() {
 }
 
 /// The title is wording the block renders, not a config default: `config show`
-/// prints none, `init` writes none, and the directions subject stays untitled.
+/// prints none, `init` writes none, and the directions never print it.
 #[test]
 fn the_complement_title_is_rendered_not_configured() {
     let target = v2_tree("complement-row-rendered", V2_UNTITLED);
@@ -232,7 +265,23 @@ fn the_complement_title_is_rendered_not_configured() {
     assert!(!show.contains(COMPLEMENT_TITLE), "{show}");
     let directions = section(&agents(&target), "Citation directions");
     assert!(
-        directions.iter().any(|line| line == UNTITLED_SUBJECT_LINE),
+        !directions
+            .iter()
+            .any(|line| line.contains(COMPLEMENT_TITLE)),
+        "{directions:#?}"
+    );
+}
+
+/// agent-grounds/grund#1502: an untitled version-2 complement with a file and a
+/// folder names both in its bullet, as its map row does (§FS-init.2.3.5).
+#[test]
+#[ignore = "red until #1502 names the complement's places in its bullet; implement removes this"]
+fn an_untitled_v2_complement_names_its_places_in_its_bullet() {
+    let target = v2_tree("complement-row-bullet", V2_UNTITLED);
+    succeeds(&["init"], &target);
+    let directions = section(&agents(&target), "Citation directions");
+    assert!(
+        directions.iter().any(|line| line == PLACES_SUBJECT_LINE),
         "{directions:#?}"
     );
 }
@@ -254,3 +303,6 @@ fn a_configured_title_wins_and_other_untitled_rows_read_declaration() {
         ]
     );
 }
+
+#[path = "init_complement_row/issue_cases.rs"]
+mod issue_cases;
