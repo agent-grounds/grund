@@ -189,7 +189,11 @@ and try the copy-based exercise in
 [`examples/relative-sections-lock/`](examples/relative-sections-lock/). `fmt`'s preview
 names every kind of rewrite a line gets, its `--write` summary totals them, and a lock
 file the rename deletes or creates says so; read both in
-[`examples/fmt-reporting/`](examples/fmt-reporting/).
+[`examples/fmt-reporting/`](examples/fmt-reporting/). To rewrite only the files a change
+touched, name them all in one run, `grund fmt docs/a.md docs/b.md --write`: the project
+is read once, and every other file keeps its pending rewrites; see
+[formatting selected files](docs/user-facing/structure.md#formatting-selected-files) and
+[`examples/fmt-multiple-paths/`](examples/fmt-multiple-paths/).
 
 A declaration can also live in code: a doc-comment that opens with the ID declares it,
 and a link from the kind's index enrolls it with no stub file. Grund's own `AR-checker` is declared only on the

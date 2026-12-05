@@ -171,6 +171,8 @@ mod tests_external_facts;
 mod tests_fmt_conflicts;
 #[cfg(all(test, unix))]
 mod tests_fmt_errors;
+#[cfg(test)]
+mod tests_fmt_paths;
 #[cfg(all(test, unix))]
 mod tests_fmt_workspace;
 #[cfg(test)]

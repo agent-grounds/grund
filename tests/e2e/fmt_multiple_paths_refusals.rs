@@ -39,7 +39,6 @@ fn missing(path: &str) -> Run {
 /// a member the roots are spelled from there, `..` included, and the line names the first path
 /// and the first later one whose context differs, not the last.
 #[test]
-#[ignore = "red until #1500 grund fmt takes several paths; implement removes this"]
 fn fmt_paths_that_discover_two_contexts_are_refused_naming_both_roots() {
     let (api, web) = ("apps/api/docs/a.md", "apps/web/docs/b.md");
     let tree = workspace("contexts");
@@ -74,7 +73,6 @@ fn fmt_paths_that_discover_two_contexts_are_refused_naming_both_roots() {
 /// §FS-cli.3.2: a path no config covers `discovers no config`, which is not the context of a
 /// path that finds one, in either order.
 #[test]
-#[ignore = "red until #1500 grund fmt takes several paths; implement removes this"]
 fn a_path_that_finds_no_config_is_refused_beside_one_that_does() {
     let tree = configless_beside_configured("configless");
     let before = tree.snapshot();
@@ -90,7 +88,6 @@ fn a_path_that_finds_no_config_is_refused_beside_one_that_does() {
 /// member directory — which would climb to the workspace root and discover `.` — is reported as
 /// missing, and so is a missing path after two paths that do differ.
 #[test]
-#[ignore = "red until #1500 grund fmt takes several paths; implement removes this"]
 fn a_mistyped_path_is_refused_as_missing_before_contexts_are_compared() {
     let (api, web) = ("apps/api/docs/a.md", "apps/web/docs/b.md");
     let tree = workspace("mistyped");
@@ -122,7 +119,6 @@ fn a_mistyped_path_is_refused_as_missing_before_contexts_are_compared() {
 /// resolves against, each refuse the whole union, so the earlier file is untouched. The conflict
 /// refusal is the one the first file's own run prints (§FS-fmt.7.2).
 #[test]
-#[ignore = "red until #1500 grund fmt takes several paths; implement removes this"]
 fn a_later_missing_path_or_a_conflict_leaves_every_earlier_file_untouched() {
     let tree = notes_project("later-missing");
     let before = tree.snapshot();
@@ -151,7 +147,6 @@ fn a_later_missing_path_or_a_conflict_leaves_every_earlier_file_untouched() {
 /// beside it is refused with it, in either order, though its own run rewrites it.
 #[cfg(unix)]
 #[test]
-#[ignore = "red until #1500 grund fmt takes several paths; implement removes this"]
 fn an_incomplete_project_refuses_the_whole_union_a_source_file_included() {
     let tree = notes_project("incomplete");
     tree.symlink("docs/fs/FS-item-9.md", "nowhere-at-all");

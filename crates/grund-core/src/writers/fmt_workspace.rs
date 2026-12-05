@@ -61,7 +61,7 @@ pub(crate) fn fmt_workspace_projects(
             continue;
         }
         let auto_cross_refs =
-            auto_cross_refs_for_scope(&project.config, Some(&project.config.root), true)?;
+            auto_cross_refs_for_scope(&project.config, &[&project.config.root], true)?;
         let run_opts = FmtRunOpts {
             add_marker,
             cross_refs: explicit_cross_refs || auto_cross_refs,
@@ -73,7 +73,7 @@ pub(crate) fn fmt_workspace_projects(
             index_cross_refs: true,
             settled: Some(&settled),
         };
-        match plan_tree(&project.config, Some(&project.config.root), true, &run_opts) {
+        match plan_tree(&project.config, &[&project.config.root], true, &run_opts) {
             Ok(plan) => {
                 plans.push(Some(plan));
                 refusals.push(None);

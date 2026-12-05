@@ -199,10 +199,6 @@ fn observed_runs(name: &str) -> (Project, Vec<Observed>) {
     not(feature = "test-workspace-load-count"),
     ignore = "reads the workspace-load and configuration-resolution observers; run with --features grund/test-workspace-load-count"
 )]
-#[cfg_attr(
-    feature = "test-workspace-load-count",
-    ignore = "red until #1500 grund fmt takes several paths over one load; implement removes this"
-)]
 fn fmt_over_several_paths_loads_once_and_resolves_each_config_once() {
     let (_project, runs) = observed_runs("loads");
     for run in &runs {
@@ -236,10 +232,6 @@ fn fmt_over_several_paths_loads_once_and_resolves_each_config_once() {
 #[cfg_attr(
     not(feature = "test-workspace-load-count"),
     ignore = "reads the file-read observer; run with --features grund/test-workspace-load-count"
-)]
-#[cfg_attr(
-    feature = "test-workspace-load-count",
-    ignore = "red until #1500 grund fmt takes several paths over one load and GRUND_TEST_FILE_READ_LOG is written; implement removes this"
 )]
 fn fmt_over_several_paths_reads_the_project_once() {
     let (project, runs) = observed_runs("reads");

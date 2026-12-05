@@ -11,6 +11,7 @@ command's own `--help` page links the guide and example that cover it
 | [Installation](installation.md) | — |
 | [Your first grounded repository: init, a first declaration, a first citation](init.md) | [`examples/init-template-none`](../../examples/init-template-none/) |
 | [The structure that gets cited: IDs, citations, sections](structure.md) | — |
+| [Formatting selected files](structure.md#formatting-selected-files) | [`examples/fmt-multiple-paths`](../../examples/fmt-multiple-paths/) |
 | [Checking a repository](checking.md) | [`examples/authored-citations`](../../examples/authored-citations/) |
 | [`grund init` flags and exit codes](setup.md) | [`examples/scheme-*`](../../examples/) |
 | [The `grund.toml` reference](configuration.md), with its [JSON Schema](../../schemas/grund.schema.json) | [`examples/places`](../../examples/places/) |

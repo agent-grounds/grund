@@ -158,14 +158,15 @@ names. Do not hand-edit locks or expect fmt to replace authored IDs, repair
 arbitrary URLs, or silently approve a protected section move. Its error names
 every stale citation; `grund config explain section-address-changed` names
 the fixes.
-A link the author wrote around a citation is theirs in every Markdown form:
-inline, wrapped, a reference, a definition, an autolink or HTML `<a>`. fmt
+A link the author wrote around a citation is theirs in any Markdown form. fmt
 neither rewrites nor follows it, so repair it by hand; its citation is still
 checked. A citation-only image in a kind's index,
 `![§<ID>](x.png)`, is no entry: write the link beside it, or the ID is reported
 missing ([authored links](https://github.com/agent-grounds/grund/blob/main/docs/user-facing/structure.md#linking-what-grund-does),
 [example](https://github.com/agent-grounds/grund/blob/main/examples/authored-citations/README.md)).
-Describe a write by fmt's report: it names each rewrite and link, counts
-kinds and marks deleted or created locks. Use the
+Name several paths, `grund fmt <path>... --write`, to rewrite only those
+files in one run.
+Describe a write by fmt's report: its rewrites, links, kind counts and lock
+changes. Use the
 [maintenance guide](https://github.com/agent-grounds/grund/blob/main/docs/user-facing/structure.md#maintaining-declarations)
 and its [copy-based rename example](https://github.com/agent-grounds/grund/blob/main/examples/relative-sections-lock/README.md).

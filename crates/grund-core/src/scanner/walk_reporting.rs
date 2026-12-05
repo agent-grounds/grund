@@ -46,6 +46,7 @@ pub(crate) fn walk_scannable_files(
 }
 
 /// What one walk of the tree produced (§AR-scanner.1).
+#[derive(Default)]
 pub(crate) struct WalkedTree {
     /// The scannable files, sorted, one entry per physical file (§FS-errors.4.1).
     pub(crate) files: Vec<PathBuf>,

@@ -72,6 +72,7 @@ mod kinds;
 mod member_scope;
 pub(crate) mod migrate;
 mod mount_edge;
+mod paths_base;
 mod places;
 mod point_sizes;
 mod project;
@@ -160,6 +161,7 @@ pub(crate) use walk_bounds::WalkBounds;
 // What the other components read, each by this module's path (§AR-system.4):
 // the whole of what crosses this boundary, and the only thing outside the
 // directory that can name any of it.
+pub(crate) use discovery::zero_config_root;
 pub(crate) use discovery::{
     config_at, config_file_in, config_file_under, discover_config, discovery_start, home_form_of,
     nearest_config, pending_config, unloaded_string_list, unread_project_name,
@@ -179,6 +181,7 @@ pub(crate) use kinds::{
     known_kinds_line, unverifiable_reason,
 };
 pub(crate) use member_scope::{ancestor_member_entries, member_root_for_scope};
+pub(crate) use paths_base::paths_cli_base;
 pub(crate) use point_sizes::measure_point_text;
 pub(crate) use read_name::NamesVerdict;
 pub(crate) use record::{
