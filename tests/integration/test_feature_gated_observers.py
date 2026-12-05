@@ -47,6 +47,21 @@ OBSERVERS = {
             "resolutions",
             "GRUND_TEST_CONFIG_RESOLUTION_LOG",
         ),
+        (
+            "crates/grund-cli/tests/fmt_paths_load_count.rs",
+            "loads",
+            "GRUND_TEST_WORKSPACE_LOAD_LOG",
+        ),
+        (
+            "crates/grund-cli/tests/fmt_paths_load_count.rs",
+            "resolutions",
+            "GRUND_TEST_CONFIG_RESOLUTION_LOG",
+        ),
+        (
+            "crates/grund-cli/tests/fmt_paths_load_count.rs",
+            "reads",
+            "GRUND_TEST_FILE_READ_LOG",
+        ),
     ),
 }
 RELINKED = "CARGO_BIN_EXE_"

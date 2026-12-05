@@ -232,7 +232,7 @@ takes which:
 A rejected flag is the command's own `unknown flag` error ([§FS-cli.4](FS-cli.md#4-errors-with-no-source-location)).
 
 A path argument means what [§FS-scan.path](FS-scan.md#path-what-a-path-argument-means) says, in every command that takes one, and each takes
-at most one ([§FS-cli.3.2](FS-cli.md#32-at-most-one-path)). `--only <code>`, `--ignore <code>` and the boolean `--only-rule` are
+at most one ([§FS-cli.3.2](FS-cli.md#32-at-most-one-path)), except `fmt`, which takes several and formats their union ([§FS-fmt.1.1](FS-fmt.md#11-several-paths-are-one-run-over-their-union)). `--only <code>`, `--ignore <code>` and the boolean `--only-rule` are
 `check`'s finding-query flags ([§FS-check.1.4](FS-check.md#14-selecting-findings-with---only-and---ignore)), and every other command rejects them.
 
 ### 3.2 At most one path
@@ -247,6 +247,24 @@ bare `grund <ID>` and with `refs` for `show` in ID mode ([§FS-refs.1.2](FS-refs
 `error: id takes <KIND>, <title>, and at most one path argument`. `guide` refuses a second
 section the same way, as `error: guide takes at most one section` ([§FS-init.5](FS-init.md#5-the-guide)).
 
+`fmt` is the one exception: it takes several paths and formats their union ([§FS-fmt.1.1](FS-fmt.md#11-several-paths-are-one-run-over-their-union)), so
+its refusal is for paths that do not share one project. Two checks come first, in this order,
+each exit `2` with empty stdout and nothing written. Every path is checked to exist, path by
+path in the order given, and the first that names nothing is refused with the one-path line,
+`error: path does not exist: <path>`, so a mistyped path is never reported as one that
+discovers another project. Then each path discovers its context as its own one-path run
+would, and where two contexts differ the mismatch is answered after discovery and before the
+load:
+
+```text
+error: fmt paths must discover one project: docs/index.md discovers . but apps/api/docs/FS-login.md discovers apps/api; run fmt once per project
+```
+
+The line names the first path and the first later path whose context differs from it. Paths
+are spelled as written. A root is spelled from the working directory, with `/` separators,
+`..` where it lies above, and `.` for the working directory itself; a path that finds no
+config reads `discovers no config`. Every other command keeps its second-path error.
+
 ### 3.4 `--path-base` — where report paths are spelled from
 
 `--path-base=project|invocation` selects the report base ([§FS-errors.terms](FS-errors.md#terms-terms)) for the whole run:
@@ -259,7 +277,11 @@ section the same way, as `error: guide takes at most one section` ([§FS-init.5]
   it prints byte for byte what `[output] relative_paths = false` prints, its bounded `..`
   components included ([§DF-cli-base-parent-paths](../decisions/functional/DF-cli-base-parent-paths.md#df-cli-base-parent-paths-relative_paths--false-keeps-one-cli-base-and-may-climb-within-the-loaded-root)). It is not the literal working directory:
   `cd / && grund check /abs/ws/src/lib.rs` reports `lib.rs`, never a path that climbs out of
-  the loaded root ([§FS-errors.4](FS-errors.md#4-determinism)).
+  the loaded root ([§FS-errors.4](FS-errors.md#4-determinism)). With several `fmt` paths ([§FS-fmt.1.1](FS-fmt.md#11-several-paths-are-one-run-over-their-union)) it is the
+  deepest directory that contains every path's one-path base, so one path gives the base
+  above: `grund fmt docs/notes/a.md docs/other/d.md --path-base=invocation` spells its rows
+  from `docs`, as `notes/a.md` and `other/d.md`. The base only spells paths, and never widens
+  what is written.
 
 With no flag the v1 `[output] relative_paths` key decides; a passed flag outranks it, so
 `--path-base=project` overrides a committed `relative_paths = false` ([§FS-config.3.6](FS-config.md#36-output--report-format)).
