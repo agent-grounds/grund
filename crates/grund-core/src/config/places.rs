@@ -223,6 +223,20 @@ impl Schema {
             .any(|owner| !owner.row.is_complement())
     }
 
+    /// Whether a place of `row` holds a place of another row, as `docs` holds
+    /// `docs/fs`, so that row owns the files there
+    /// (§FS-config-v2.schema.places.ownership): the complement's Citation
+    /// directions bullet then leaves them out (§FS-init.2.3.5). It is asked by the
+    /// predicate [`Schema::owner`] asks, on each other place's lexical key.
+    pub(crate) fn holds_another_rows_place(&self, row: &Row) -> bool {
+        self.rows
+            .iter()
+            .filter(|other| other.name != row.name)
+            .flat_map(|other| other.places.iter().filter_map(Place::path))
+            .map(configured_home_path_key)
+            .any(|held| row.places.iter().any(|place| place.holds(&held)))
+    }
+
     /// Whether a run without `--full` reads `relative` by its owner: in v2 a file
     /// is unwalked only when the place that owns it is `scan = false`, so a scanned
     /// place under an unscanned one is read (§FS-config-v2.schema.places.boundaries).

@@ -9,7 +9,7 @@ use std::path::{Path, PathBuf};
 
 use super::check::{CheckOpts, CheckOutput, check_with_projects};
 use super::config_findings::{CONFIG_VERSION_1, version_1_caution};
-use super::config_migrate_guidance::{DIRECTIONS, guidance_gate};
+use super::config_migrate_guidance::{DIRECTIONS, complement_bullet, guidance_gate};
 use crate::checker::stale_section_noun;
 use crate::config::migrate::{
     Gate, GateResult, Located, MigrateFailure, MigrateOutcome, MigrateReport, Prepared, locate,
@@ -97,12 +97,16 @@ pub(super) fn config_migrate_in(
             value_lines,
         } => (*report, v1_text, *v1, line_map, value_lines),
     };
+    // §FS-config-migrate.5.3: the Project-map note names the code bullet only where there is one.
+    report.code_bullet_note = report.code_row_note
+        && (report.candidate.as_deref())
+            .is_some_and(|candidate| complement_bullet(&located, candidate));
     if !report.refusals.is_empty() {
         return Ok(MigrateOutcome::Migrated(Box::new(report)));
     }
     report.members = members(&located, cwd);
     // §FS-config-migrate.5.3: guidance `check` would compare refuses before the report gate.
-    let mut one_grammar = false;
+    let mut spelled_apart = false;
     if let (Some(GateResult::Equal), Some(candidate)) = (&report.gates, &report.candidate)
         && let Some(gate) = guidance_gate(&located, candidate, &value_lines)
     {
@@ -110,10 +114,10 @@ pub(super) fn config_migrate_in(
             report.refusals = gate.refusals;
             return Ok(MigrateOutcome::Migrated(Box::new(report)));
         }
-        one_grammar = gate.directions_in_one_grammar;
+        spelled_apart = gate.directions_spelled_apart;
     }
     if let (Some(GateResult::Equal), Some(candidate)) = (&report.gates, &report.candidate) {
-        let lines = report_gate(&located, &v1, candidate, &line_map, one_grammar);
+        let lines = report_gate(&located, &v1, candidate, &line_map, spelled_apart);
         if !lines.is_empty() {
             report.gates = Some(GateResult::Differs {
                 gate: Gate::Report,
@@ -211,17 +215,18 @@ fn members(located: &Located, cwd: Option<&Path>) -> Vec<String> {
 
 /// §FS-config-migrate.5.2: `check --suggestions` on the root with the file as
 /// read and with the candidate in its place; the lines that differ, `- ` for
-/// version 1 and `+ ` for the candidate. `one_grammar` says the guidance gate
-/// passed the root citation directions only in one grammar, so neither run
-/// compares the root block's stale finding on that section. Both runs spell
-/// their paths from the root, so the comparison never depends on the base; each
-/// printed path is then spelled from the report's (§FS-config-migrate.2.2).
+/// version 1 and `+ ` for the candidate. `spelled_apart` says the guidance gate
+/// passed the root citation directions only in the candidate's spelling, so
+/// neither run compares the root block's stale finding on that section. Both
+/// runs spell their paths from the root, so the comparison never depends on the
+/// base; each printed path is then spelled from the report's
+/// (§FS-config-migrate.2.2).
 pub(super) fn report_gate(
     located: &Located,
     v1: &Project,
     candidate: &str,
     line_map: &[(usize, usize)],
-    one_grammar: bool,
+    spelled_apart: bool,
 ) -> Vec<String> {
     let run = || {
         check_with_projects(CheckOpts {
@@ -231,14 +236,14 @@ pub(super) fn report_gate(
             ..CheckOpts::default()
         })
     };
-    let before = lines(run(), None, located, one_grammar);
+    let before = lines(run(), None, located, spelled_apart);
     // `[output] relative_paths = false` is `--path-base=invocation` once dropped.
     let base = crate::config::report_path_base()
         .or((!v1.presentation.output.relative_paths).then_some(PathBase::Invocation));
     let after = crate::config::with_config_text(&located.file, candidate, || {
         with_report_path_base(base, run)
     });
-    let after = lines(after, Some(line_map), located, one_grammar);
+    let after = lines(after, Some(line_map), located, spelled_apart);
     // Compared as multisets: a line twice in one run and once in the other differs.
     let mut out = surplus(&before, &after, "- ");
     out.extend(surplus(&after, &before, "+ "));
@@ -270,7 +275,7 @@ fn lines(
     (warnings, output): (Vec<Finding>, anyhow::Result<(CheckOutput, Vec<PathBuf>)>),
     line_map: Option<&[(usize, usize)]>,
     located: &Located,
-    one_grammar: bool,
+    spelled_apart: bool,
 ) -> Vec<String> {
     let config = located.config_from_root();
     let config = config.as_str();
@@ -302,11 +307,11 @@ fn lines(
         )
     };
     // §FS-config-migrate.5.2: neither run carries the v1 caution, a stale block outside the
-    // generated sections (.5.3), or root citation directions passed in one grammar (.5.3.1).
+    // generated sections (.5.3), or root citation directions passed in the candidate's spelling.
     let compared = |f: &&Finding| {
         f.code != CONFIG_VERSION_1.as_str()
             && !describes_config(f)
-            && !(one_grammar && root_directions(f))
+            && !(spelled_apart && root_directions(f))
     };
     // §FS-config-migrate.5.2: one line per run warning; `output.warnings` repeats these.
     let mut out: Vec<String> = warnings
@@ -362,9 +367,9 @@ pub(super) fn describes_config(finding: &Finding) -> bool {
 
 /// §FS-config-migrate.5.2: a stale finding on the citation directions section of
 /// the root block, in `AGENTS.md` or a companion that carries it
-/// (§FS-check.3.5): the section the guidance gate compares in one grammar
-/// (§FS-config-migrate.5.3). A scoped or member block is spelled under its
-/// directory, so it is never one.
+/// (§FS-check.3.5): the section the guidance gate compares in the candidate's
+/// spelling (§FS-config-migrate.5.3). A scoped or member block is spelled under
+/// its directory, so it is never one.
 pub(super) fn root_directions(finding: &Finding) -> bool {
     finding.code == Code::AGENTS_INIT.as_str()
         && stale_section_noun(&finding.message) == Some(DIRECTIONS)

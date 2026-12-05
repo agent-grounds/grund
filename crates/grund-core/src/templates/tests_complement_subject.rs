@@ -43,7 +43,6 @@ fn code_bullet(section: &str) -> String {
 /// §FS-init.2.3.5: folders are named as the Project map row labels them, in one
 /// bold span, each with its trailing `/`.
 #[test]
-#[ignore = "red until #1502 names the complement's places in its bullet; implement removes this"]
 fn complement_folders_are_named_in_the_subject() {
     let section = section(
         "complement_subject_folders",
@@ -58,7 +57,6 @@ fn complement_folders_are_named_in_the_subject() {
 /// §FS-init.2.3.5: a file and a folder take the same form, the file bare, in
 /// place order.
 #[test]
-#[ignore = "red until #1502 names the complement's places in its bullet; implement removes this"]
 fn complement_files_and_folders_take_the_one_form() {
     let section = section(
         "complement_subject_mixed",
@@ -74,7 +72,6 @@ fn complement_files_and_folders_take_the_one_form() {
 /// forms would state a rule over Markdown files the code rule never judges
 /// (§FS-check.3.11).
 #[test]
-#[ignore = "red until #1502 names the complement's places in its bullet; implement removes this"]
 fn complement_files_alone_keep_source_file() {
     let section = section(
         "complement_subject_files",
@@ -88,7 +85,6 @@ fn complement_files_alone_keep_source_file() {
 
 /// §FS-init.2.3.5: one file is no exception, never `The file **…**`.
 #[test]
-#[ignore = "red until #1502 names the complement's places in its bullet; implement removes this"]
 fn a_single_complement_file_takes_the_one_form() {
     let section = section(
         "complement_subject_single_file",
@@ -104,7 +100,6 @@ fn a_single_complement_file_takes_the_one_form() {
 /// another row's folder or file leaves that row's files out in the map row's
 /// words; a place another row holds, holding none itself, adds nothing.
 #[test]
-#[ignore = "red until #1502 names the complement's places in its bullet; implement removes this"]
 fn a_place_holding_another_rows_place_leaves_its_files_out() {
     let folder = section(
         "complement_subject_holds_folder",
@@ -139,7 +134,6 @@ fn a_place_holding_another_rows_place_leaves_its_files_out() {
 /// §FS-init.2.3.5: with places, the title stays in the map row and out of the
 /// bullet, so a titled complement reads as an untitled one.
 #[test]
-#[ignore = "red until #1502 names the complement's places in its bullet; implement removes this"]
 fn a_titled_complement_with_places_leaves_its_title_out() {
     let section = section(
         "complement_subject_titled_places",

@@ -135,6 +135,22 @@ must = "file"
 Anything not listed above is allowed.
 ```
 
+The complement's bullet says `outside the Project map` while the complement
+lists no places, since its extent is then the whole config root and the Project
+map has no row for it; once a version-2 `[schema.kinds.code]` lists `folders` or
+`files`, the map gives it a row and the bullet names those places, adding `that
+no other row claims` where one of them holds another row's place, as `docs`
+would hold `docs/functional-spec`:
+
+```toml
+[schema.kinds.code]
+folders = ["src", "scripts"]
+```
+
+```markdown
+- Each source file in **src/, scripts/** that cites anything should cite FS or AR.
+```
+
 grund's own convention climbs: goals cite why the project exists, specs cite
 goals, architecture and decisions cite specs, and code and executable tests cite
 the specs they realize. Citation obligations judge only declarations that
