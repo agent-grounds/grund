@@ -256,6 +256,7 @@ The rules that make this file, and the ones beside it, checked rather than hoped
 - [§DF-field-line-names-its-title](DF-field-line-names-its-title.md#df-field-line-names-its-title-a-field-line-names-the-heading-title-the-field-is-held-to) — *(superseded)* a field line names the heading title the field is held to
 - [§DF-trigger-sentence-names-the-id](DF-trigger-sentence-names-the-id.md#df-trigger-sentence-names-the-id-the-blocks-trigger-sentence-names-the-id-that-follows-the-trigger) — the block's trigger sentence names the ID that follows the trigger
 - [§DF-shape-line-shows-the-heading](DF-shape-line-shows-the-heading.md#df-shape-line-shows-the-heading-a-fields-line-shows-the-heading-to-write-with-its-placement-and-content-in-checks-words) — a field's line shows the heading to write, with its placement and content in check's words
+- [§DF-complement-subject-names-its-places](DF-complement-subject-names-its-places.md#df-complement-subject-names-its-places-the-complements-citation-directions-bullet-names-its-places-once-the-project-map-lists-them) — the complement's Citation directions bullet names its places once the Project map lists them
 
 ## The one-answer rulings
 

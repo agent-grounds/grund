@@ -77,6 +77,8 @@ mod tests_citation_grounding;
 #[cfg(test)]
 mod tests_clickable_citations;
 #[cfg(test)]
+mod tests_complement_subject;
+#[cfg(test)]
 mod tests_directions_without_rules;
 #[cfg(test)]
 mod tests_documented_directions;

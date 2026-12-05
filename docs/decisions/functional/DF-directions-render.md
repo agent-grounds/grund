@@ -74,6 +74,8 @@ The legend is fixed text and renders whenever `[citations]` is declared, includi
 | global `default = "should-not"` | closing `Any citation not listed above is discouraged.` |
 | `[reference] require_grounding` off | no grounding sentence |
 
+The homeless subject's row holds for a complement with no places; once the complement lists places, its bullet names them instead ([§DF-complement-subject-names-its-places](DF-complement-subject-names-its-places.md#df-complement-subject-names-its-places-the-complements-citation-directions-bullet-names-its-places-once-the-project-map-lists-them)).
+
 ### 2.3 Two lines the ticket settled, and why they differ
 
 **The `code` bullet says "that cites anything."** The obligation constrains *what* a source file cites, never *whether* ([§FS-config.3.9.2](../../functional-spec/FS-config.md#392-the-homeless-kind), [§DISC-citation-directions](../../discussions/proposals/2026-06-13-citation-directions.md#disc-citation-directions-encode-citation-directions-as-checked-config)); a util that cites nothing is not a unit, and "each source file" would have agents inventing citations for utils. A non-citable home is the opposite case — a skill without a spec is the defect — so `Each file in **skills/**` states the intent there, and `require_grounding` closes the hole that [§FS-check.3.11](../../functional-spec/FS-check.md#311-missing-required-citation)'s unit rule leaves. Where the home's row grounds nothing, that last clause is superseded ([§DF-directions-render.6](DF-directions-render.md#6-a-home-whose-row-grounds-nothing-narrows-its-bullet)).
