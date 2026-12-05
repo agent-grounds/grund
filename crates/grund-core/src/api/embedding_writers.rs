@@ -12,6 +12,7 @@ pub(super) fn write(r: &EmbeddingRequest) -> Result<Value, Value> {
             let (cautions, result) = format_references_with_run_warnings(FmtOpts {
                 path: r.root.clone(),
                 path_provided: r.explicit,
+                paths: Vec::new(),
                 write: r.flag("write"),
                 add_marker: r.flag("marker"),
                 cross_refs: r.flag("cross_refs"),

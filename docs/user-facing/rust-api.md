@@ -159,6 +159,26 @@ if let Err(err) = format_references(opts) {
 }
 ```
 
+To format exactly the files a change touched, put them in `FmtOpts.paths`. A
+non-empty list replaces `path` and `path_provided`, and the run covers the union of
+the paths over one read of the project, as `grund fmt <path>...` does. An empty
+list, the default, keeps `path` and `path_provided` as they were, so existing
+callers are unchanged. Every path must exist and discover one project; otherwise
+the call returns the error `grund fmt` prints, and nothing is written
+([§FS-fmt.1.1](../functional-spec/FS-fmt.md#11-several-paths-are-one-run-over-their-union), [§FS-cli.3.2](../functional-spec/FS-cli.md#32-at-most-one-path)):
+
+```rust
+use grund_core::{FmtOpts, format_references};
+
+let mut opts = FmtOpts::default();
+opts.paths = vec!["docs/notes/pricing.md".into(), "docs/notes/shipping.md".into()];
+opts.write = true;
+let output = format_references(opts)?;
+for change in &output.changes {
+    println!("{}:{}: {}", change.path, change.line, change.label);
+}
+```
+
 An `ApiScanError` carries `path`, `message` and `code`: `io` for a path that could not be read, and `unparsable-file` for a file that was read and does not parse, so nothing has to parse `message`.
 
 For check findings, scan-error codes and exit status, see [checking a repository](checking.md); for globs and coverage queries, see [querying grund](querying.md).

@@ -339,6 +339,53 @@ rewrote 3 lines: 1 link written, 2 section-lock entries
 
 Run both on a copy with [`examples/fmt-reporting/`](../../examples/fmt-reporting/).
 
+### Formatting selected files
+
+To rewrite only the files a change touched, name them all in one run. `fmt` takes
+any number of files and folders, mixed, and runs once over their union
+([§FS-fmt.1.1](../functional-spec/FS-fmt.md#11-several-paths-are-one-run-over-their-union)): the project is read once, however many paths you name, and only
+the named files are previewed or rewritten. A file named twice, a file inside a
+named folder, and two spellings of one file are one file and one row. The rows
+follow the walk's order, so the order of the paths changes nothing, and the run
+never widens to the folder the files share, so every other file keeps its pending
+rewrites:
+
+```bash
+grund fmt docs/notes/pricing.md docs/notes/shipping.md           # preview, exit 1 if pending
+grund fmt docs/notes/pricing.md docs/notes/shipping.md --write
+```
+
+Each file gets what its own `grund fmt <file> --write` gives it, with one
+exception: a link to a heading that another named file rewrites gets the anchor
+this run leaves, so `grund fmt --check` passes straight after ([§FS-fmt.7.1](../functional-spec/FS-fmt.md#71-scope-equivalence)).
+A refusal covers the whole union. If the project cannot be read whole, or a path
+names nothing, no file is written, a source file named beside Markdown included
+([§FS-fmt.3.2](../functional-spec/FS-fmt.md#32-a-run-that-needs-the-whole-declaration-set-rewrites-nothing)).
+
+Every path must discover the project its own run would. A path in another
+workspace member, the workspace root's own area beside a member, or a path no
+config covers is refused with exit `2` before anything is loaded or written
+([§FS-cli.3.2](../functional-spec/FS-cli.md#32-at-most-one-path)):
+
+```text
+error: fmt paths must discover one project: docs/index.md discovers . but apps/api/docs/a.md discovers apps/api; run fmt once per project
+```
+
+Run `fmt` once per project instead. A path that does not exist is refused first,
+as `error: path does not exist: <path>`, in the order the paths were given.
+
+Under `--path-base=invocation`, or `[output] relative_paths = false` in version 1,
+rows are spelled from the deepest directory holding every path's own base, so
+`docs/notes/a.md docs/other/d.md` prints `notes/a.md` and `other/d.md`
+([§FS-cli.3.4](../functional-spec/FS-cli.md#34---path-base--where-report-paths-are-spelled-from)).
+
+Naming files never writes the section locks: only a run over the whole project
+does. A path that names the project root makes the run that root's whole run,
+locks included, whatever else is named beside it; narrower paths never add up to
+it ([§FS-section-lock.write.rules](../functional-spec/FS-section-lock.md#writerules-add-refresh-drop)). After a section rename, run `grund fmt --write`
+with no path from the root, as in [Maintaining declarations](#maintaining-declarations).
+Try it with [`examples/fmt-multiple-paths/`](../../examples/fmt-multiple-paths/).
+
 ## Schema and links: the rules a repository is held to
 
 `grund` reads a repository as a graph. Every scan turns the tree into one

@@ -39,6 +39,7 @@ mod imports;
 mod member_guidance;
 mod members;
 mod optional_members;
+mod paths;
 mod preflight;
 mod scope;
 mod unlisted;
@@ -65,6 +66,7 @@ pub(crate) use optional_members::{
     absent_only_workspace_caution, absent_optional_member_subject, absent_optional_member_warnings,
     absent_optional_members, arm_optional_members, namespace_is_unverified,
 };
+pub(crate) use paths::open_paths;
 pub(crate) use preflight::preflight_embedding_paths;
 pub(crate) use scope::{
     apply_workspace_boundary, config_location_error, open, open_at, open_refusing,

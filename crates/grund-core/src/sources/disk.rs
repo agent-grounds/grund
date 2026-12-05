@@ -6,13 +6,15 @@
 use std::io::{Error, ErrorKind};
 use std::path::{Path, PathBuf};
 
-use super::observe::observe_input;
+use super::observe::{observe_input, record_test_file_read};
 
 /// The file's bytes as text, observed first (§FS-check.6.1).
 pub(crate) fn input_read_to_string(path: impl AsRef<Path>) -> std::io::Result<String> {
     if !observe_input(path.as_ref(), false) {
         return Err(std::io::Error::other("watch input coverage failed"));
     }
+    // §AR-resolver.3.5: an attempt is a read, whether or not it then fails.
+    record_test_file_read(path.as_ref());
     std::fs::read_to_string(path)
 }
 

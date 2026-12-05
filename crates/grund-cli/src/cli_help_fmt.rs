@@ -1,6 +1,6 @@
 /// The `grund fmt --help` page (§FS-cli.2.3, §FS-fmt): the rewrite modes, their report
 /// (§FS-fmt.3.5, §FS-fmt.3.7, §FS-section-lock.write.report),
-/// the exit codes, and examples of each mode.
+/// the exit codes, several paths as one run (§FS-fmt.1.1), and examples of each mode.
 fn print_fmt_help() {
     println!(
         "grund fmt — normalize citation syntax: rewrite the `$$` trigger to the `§` marker,"
@@ -18,9 +18,16 @@ fn print_fmt_help() {
     println!("fmt never silently approves a protected section move; fix citations or leave a pointer first.");
     println!("Then run grund check and grund fmt --check, and commit the generated lock changes.");
     println!();
-    println!("Usage:  grund fmt [PATH] [--check | --write] [--marker] [--cross-refs]");
+    println!("Usage:  grund fmt [PATH...] [--check | --write] [--marker] [--cross-refs]");
     println!();
     print_no_path_scope_help();
+    // §FS-fmt.1.1, §FS-cli.3.2: several paths, one run, one project.
+    println!(
+        "Several PATHs are one run over their union: the project is read once, and only the named"
+    );
+    println!(
+        "files are rewritten. Every PATH must be in one project, or fmt refuses and writes nothing."
+    );
     println!();
     println!("Options:");
     println!(
@@ -72,4 +79,5 @@ fn print_fmt_help() {
     println!("  grund fmt --check               # the same preview as a gate: exit 1 if pending");
     println!("  grund fmt --write               # after an authored rename/move, maintain links and locks from the root");
     println!("  grund fmt --write --marker      # also mark bare ID tokens");
+    println!("  grund fmt docs/a.md docs/b.md --write  # rewrite exactly the files a change touched");
 }

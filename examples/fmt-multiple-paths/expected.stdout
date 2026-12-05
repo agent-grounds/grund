@@ -1,0 +1,2 @@
+docs/notes/pricing.md:3: trigger → marker, markdown link: §FS-checkout → [§FS-checkout](../functional-spec/FS-checkout.md#fs-checkout-checkout)
+docs/notes/shipping.md:3: trigger → marker, markdown link: §FS-checkout → [§FS-checkout](../functional-spec/FS-checkout.md#fs-checkout-checkout)

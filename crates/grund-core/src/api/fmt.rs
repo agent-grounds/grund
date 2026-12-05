@@ -4,11 +4,11 @@
 //! (§FS-fmt.3, §AR-bindings.2).
 
 use anyhow::Result;
-use std::path::PathBuf;
+use std::path::{Path, PathBuf};
 
 use crate::config::display_path;
 use crate::model::Finding;
-use crate::resolver::{WorkspaceProject, load_workspace_context};
+use crate::resolver::{WorkspaceProject, load_fmt_paths_context, load_workspace_context};
 use crate::scanner::ApiScanError;
 use crate::workspace::scope_is_config_root;
 
@@ -27,6 +27,12 @@ pub struct FmtOpts {
     /// `path` only the anchor the project is discovered from, with the whole project in scope,
     /// as for a command given no path.
     pub path_provided: bool,
+    /// The given paths of one run over their union (§FS-fmt.1.1). Empty, the default, keeps
+    /// `path` and `path_provided` as they are; a non-empty list replaces both, every entry a
+    /// given path, and one entry is exactly the run `path` with `path_provided` makes. Every
+    /// path must exist and discover one project, or the run is refused before anything is
+    /// loaded or written (§FS-cli.3.2).
+    pub paths: Vec<PathBuf>,
     pub write: bool,
     pub add_marker: bool,
     pub cross_refs: bool,
@@ -37,6 +43,7 @@ impl Default for FmtOpts {
         Self {
             path: PathBuf::from("."),
             path_provided: false,
+            paths: Vec::new(),
             write: false,
             add_marker: false,
             cross_refs: false,
@@ -105,7 +112,26 @@ pub fn format_references_with_run_warnings(opts: FmtOpts) -> (Vec<Finding>, Resu
 }
 
 fn format_references_run(opts: FmtOpts, cautions: &mut Vec<Finding>) -> Result<FmtOutput> {
-    let context = load_workspace_context(&opts.path, opts.path_provided)?;
+    // §FS-fmt.1.1: a non-empty `paths` replaces `path`/`path_provided`; one path is today's run.
+    let (context, scopes, path_provided) = match opts.paths.as_slice() {
+        [] => (
+            load_workspace_context(&opts.path, opts.path_provided)?,
+            vec![opts.path.clone()],
+            opts.path_provided,
+        ),
+        [path] => (
+            load_workspace_context(path, true)?,
+            vec![path.clone()],
+            true,
+        ),
+        // §AR-resolver.3.5: several paths load once.
+        paths => {
+            let (context, scopes) = load_fmt_paths_context(paths)?;
+            (context, scopes, true)
+        }
+    };
+    let path = scopes[0].as_path();
+    let scope_refs: Vec<&Path> = scopes.iter().map(PathBuf::as_path).collect();
     *cautions = context_run_warnings(&context);
     let config = context.render_config().clone();
     let explicit_cross_refs = opts.cross_refs;
@@ -116,7 +142,8 @@ fn format_references_run(opts: FmtOpts, cautions: &mut Vec<Finding>) -> Result<F
     };
     // §AR-config.1.5: the run's one scope test says whether the path names the root.
     let walk_all_projects = context.workspace_loaded
-        && scope_is_config_root(&config.root, &opts.path, opts.path_provided);
+        && scopes.len() == 1
+        && scope_is_config_root(&config.root, path, path_provided);
     let (changes, scan_errors, refused_writes, refused_readings) = if walk_all_projects {
         // §FS-fmt.3.2: complete every project's strict readiness pass before a
         // workspace write can touch the first one. The dry pass also discovers
@@ -149,12 +176,11 @@ fn format_references_run(opts: FmtOpts, cautions: &mut Vec<Finding>) -> Result<F
         // §FS-fmt.3.2: same guard as above — a bare `--write` and `--write .` name
         // the same scope and must refuse alike, not one quietly resolving
         // cross-refs/shorthands against a set the other just reported incomplete.
-        let reusable_findings = (!opts.path_provided)
+        let reusable_findings = (!path_provided)
             .then(|| context.current_project())
             .flatten()
             .and_then(WorkspaceProject::complete_findings);
-        let auto_cross_refs =
-            auto_cross_refs_for_scope(&config, Some(&opts.path), opts.path_provided)?;
+        let auto_cross_refs = auto_cross_refs_for_scope(&config, &scope_refs, path_provided)?;
         let run_opts = FmtRunOpts {
             add_marker: opts.add_marker,
             cross_refs: explicit_cross_refs || auto_cross_refs,
@@ -166,7 +192,8 @@ fn format_references_run(opts: FmtOpts, cautions: &mut Vec<Finding>) -> Result<F
             index_cross_refs: true,
             settled: None,
         };
-        let walked = fmt_tree(&config, Some(&opts.path), opts.path_provided, &run_opts)?;
+        // §FS-fmt.1.1: several paths are one walk, one plan, one write.
+        let walked = fmt_tree(&config, &scope_refs, path_provided, &run_opts)?;
         (
             walked.changes,
             walked.scan_errors,

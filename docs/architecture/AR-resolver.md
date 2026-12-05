@@ -286,6 +286,41 @@ observer counts every entry of `open()` ([§AR-ci.3.3](AR-ci.md#33-test-only-obs
 show`, on a v1 project and on a v2 one, to as many resolutions as `grund list`
 makes on each.
 
+### 3.5 `grund fmt` with several paths loads once
+
+`grund fmt a b …` is one consumer invocation, as `show --batch` is
+([§AR-resolver.3.1](AR-resolver.md#31-grund-show---batch-loads-once)), and never a loop around the one-path formatter: one
+run over the union of its paths ([§FS-fmt.1.1](../functional-spec/FS-fmt.md#11-several-paths-are-one-run-over-their-union)). The CLI collects the paths into
+`FmtOpts.paths`. The engine (`api/fmt.rs`) first refuses a path that names
+nothing, in the order given; then it resolves each distinct config the paths
+walk up to exactly once, classifies every path against the config it resolved
+to, and compares the contexts ([§FS-cli.3.2](../functional-spec/FS-cli.md#32-at-most-one-path)). `open()` walks the member globs to
+apply the workspace boundary ([§AR-workspace.6](AR-workspace.md#6-the-workspace-boundary)), so 52 paths in one member
+resolve that member's config once, not 52 times and once more inside the load.
+Where the contexts match, the engine enters the load once, through
+`load_resolved_workspace_context` with the config it already resolved, never
+through `load_workspace_context`, which resolves it again — the second
+resolution [§AR-resolver.3.1.1](AR-resolver.md#311-a-batch-builds-every-hint-from-its-one-context) rules out for a batch's hints.
+
+The walk stays in `writers/fmt_tree.rs`'s `plan_tree`. The existing walker runs
+once per path over that path's own subtree; the files are merged, deduplicated
+by canonical path, and sorted with the walker's own `sort_paths`, so the merged
+walk does not depend on the order the paths came in, and a file two paths reach
+under two names keeps the lexicographically first, as one walk keeps it. One
+`CompleteScan` proves the declaration set, `settle_headings` settles the
+headings of every file of the union, and one `TreePlan` holds every edit, the
+same plan previewed or written ([§FS-fmt.7.3](../functional-spec/FS-fmt.md#73-preview-equivalence), [§FS-fmt.7.4](../functional-spec/FS-fmt.md#74-no-write-without-a-complete-model)). A path that names the
+config root sends the run down the existing whole-project arm. The report base
+is computed where discovery computes it: each path's one-path base
+(`cli_base_of`) is reduced to the deepest directory containing all of them
+([§FS-cli.3.4](../functional-spec/FS-cli.md#34---path-base--where-report-paths-are-spelled-from)).
+
+The three observers of [§AR-ci.3.3](AR-ci.md#33-test-only-observers) hold it. For 1, 2 and 52 named files a
+run makes exactly one workspace load and as many configuration resolutions as
+the one-path run makes; a one-file run still reads every file of its project,
+which is the complete-model guard of [§FS-fmt.7.4](../functional-spec/FS-fmt.md#74-no-write-without-a-complete-model), and each added file costs at
+most two more reads, never a project's worth.
+
 ## 4. The shorthand a whole run's catalog resolves
 
 Recognizing a number-only shorthand is lexical, and stays in the grammar: the

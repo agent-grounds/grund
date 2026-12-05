@@ -50,7 +50,7 @@ A run that does not load the alias — a member's own run, where a sibling's ali
 
 ### write.rules: Add, refresh, drop
 
-Only `grund fmt --write` writes lock files, and only when its scope is a project's config root or the workspace root; `check`, the editor and every other command write none. Given a file, or a directory that is neither a project's config root nor the workspace root, `fmt` leaves every lock alone and says nothing of it, since telling that an entry is pending takes the whole declaration set. A run brings each lock file to what the tree needs as the run leaves it, not as it read it:
+Only `grund fmt --write` writes lock files, and only when its scope is a project's config root or the workspace root; `check`, the editor and every other command write none. Given a file, or a directory that is neither a project's config root nor the workspace root, `fmt` leaves every lock alone and says nothing of it, since telling that an entry is pending takes the whole declaration set. Given several paths ([§FS-fmt.1.1](FS-fmt.md#11-several-paths-are-one-run-over-their-union)), a union that names the root is that root's run and brings the locks along; narrower paths never add up to it, even where together they cover every scanned file. A run brings each lock file to what the tree needs as the run leaves it, not as it read it:
 
 - **add** an entry for each locked address that has none;
 - **refresh** an entry whose section was edited in place — its recorded fingerprint is found at no address of the declaration, so its text changed where it stands — to the section's current fingerprint;

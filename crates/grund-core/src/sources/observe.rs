@@ -131,3 +131,67 @@ pub(crate) fn record_test_config_resolution() {
 
 #[cfg(not(feature = "test-workspace-load-count"))]
 pub(crate) fn record_test_config_resolution() {}
+
+/// Test-only observation seam for §AR-resolver.3.5: an opted-in black-box test
+/// counts the files a run reads, each observed read of a file's text appending its
+/// path as given and a newline to `GRUND_TEST_FILE_READ_LOG`, so a run over several
+/// paths can be held to one project read (§AR-ci.3.3). The line is one buffer and
+/// one append-mode write, so the scan's threads never interleave two lines.
+#[cfg(feature = "test-workspace-load-count")]
+pub(crate) fn record_test_file_read(path: &Path) {
+    if let Some(log) = std::env::var_os("GRUND_TEST_FILE_READ_LOG") {
+        append_read_line(Path::new(&log), path);
+    }
+}
+
+#[cfg(not(feature = "test-workspace-load-count"))]
+pub(crate) fn record_test_file_read(_path: &Path) {}
+
+/// One whole line naming `path` appended to `log` (§AR-resolver.3.5): formatted first,
+/// then written with one `write_all` to a file opened for append.
+#[cfg(any(test, feature = "test-workspace-load-count"))]
+fn append_read_line(log: &Path, path: &Path) {
+    use std::io::Write;
+
+    let line = format!("{}\n", path.to_string_lossy());
+    let mut log = std::fs::OpenOptions::new()
+        .create(true)
+        .append(true)
+        .open(log)
+        .expect("open GRUND_TEST_FILE_READ_LOG");
+    log.write_all(line.as_bytes())
+        .expect("write GRUND_TEST_FILE_READ_LOG");
+}
+
+#[cfg(test)]
+mod read_log_tests {
+    use super::append_read_line;
+    use std::path::PathBuf;
+
+    /// §AR-resolver.3.5: concurrent readers each leave one whole line, never a torn one.
+    #[test]
+    fn concurrent_reads_each_append_one_whole_line() {
+        let root = crate::testing::test_root("read-log-whole-lines");
+        let log = root.join("reads.log");
+        let names: Vec<PathBuf> = (0..16)
+            .map(|thread| PathBuf::from(format!("docs/{}/note-{thread}.md", "x".repeat(300))))
+            .collect();
+        std::thread::scope(|scope| {
+            for name in &names {
+                let log = &log;
+                scope.spawn(move || {
+                    for _ in 0..50 {
+                        append_read_line(log, name);
+                    }
+                });
+            }
+        });
+        let text = std::fs::read_to_string(&log).expect("read log");
+        let lines: Vec<&str> = text.lines().collect();
+        assert_eq!(lines.len(), 16 * 50);
+        for name in &names {
+            let line = name.to_string_lossy();
+            assert_eq!(lines.iter().filter(|it| **it == line).count(), 50, "{line}");
+        }
+    }
+}
