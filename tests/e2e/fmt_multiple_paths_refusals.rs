@@ -6,9 +6,6 @@
 //! missing path, an incomplete project, a conflict block, or a source file named beside Markdown
 //! in a project whose declaration set is incomplete leaves every earlier file untouched
 //! (§FS-fmt.7.1, §FS-fmt.7.4).
-//!
-//! Every test here is marked `red until #1500`: today each run fails on the refusal the issue
-//! reports, `error: fmt takes at most one path argument`, exit `2`, before any of these checks.
 
 #[path = "support/fmt_paths.rs"]
 mod support;

@@ -120,15 +120,14 @@ grund check --full .
 
 The last line checks beyond configured source scope: `grund check .` uses the ordinary scope, while `grund check --full .` widens the walk to report unresolved references and section headings outside declaration bodies there ([the full-tree scope](https://github.com/agent-grounds/grund/blob/main/docs/functional-spec/FS-check.md#13-the-full-tree-scope---full)). Version 1 scopes with `[scan] include`; version 2 uses configured places and the `code` complement. Source exclusions still apply: `[schema.sources] exclude` in v2, `[scan] exclude` in v1. For workspace boundaries and exclusions, run `grund guide members`.
 
-Read an unused warning's index-entry location alongside `grund refs <ID>` and
-`grund refs <ID> --summary`: refs retains the citation and labels it as an index
-entry, while check excludes it from use. In mixed summaries, read the annotated
-lines (and columns) as the excluded sites only. Keep a useful unused declaration
-or cite an actual dependency; do not invent a dependency just to silence the
-warning. See the [checking guide](https://github.com/agent-grounds/grund/blob/main/docs/user-facing/checking.md#when-only-an-index-cites-a-declaration)
+Read an unused warning's index-entry location with `grund refs <ID>
+[--summary]`: refs retains the citation and labels it as an index entry, while
+check excludes it from use. In mixed summaries, only annotated lines (and columns)
+are excluded sites. Keep a useful unused declaration or cite a real
+dependency; never invent one to silence the warning. See the [checking guide](https://github.com/agent-grounds/grund/blob/main/docs/user-facing/checking.md#when-only-an-index-cites-a-declaration)
 and the [runnable example](https://github.com/agent-grounds/grund/blob/main/examples/authored-citations/README.md#when-only-the-index-cites-a-record).
 
-`grund refs` on an uncited ID notes `grund list --unused`: run that once, not `refs` per ID.
+`grund refs` on an uncited ID notes `grund list --unused`: run it once, not `refs` per ID.
 
 `value mismatch for <ID> (component <path>)`: keep the root citation, fix the whole literal ([values guide](https://github.com/agent-grounds/grund/blob/main/docs/user-facing/values.md#equality-and-diagnostics)).
 
@@ -148,7 +147,7 @@ and [runnable recovery walkthrough](https://github.com/agent-grounds/grund/blob/
 
 ## Maintaining Declarations
 
-Before a rename or file move, run `grund refs <ID>` to find its citations.
+Before a rename or file move, `grund refs <ID>` finds its citations.
 Edit the declaration and authored citation IDs, then run `grund fmt --write`
 from the config, project or workspace root. When cross-reference emission
 applies, fmt re-derives generated link destinations and anchors; the
@@ -164,8 +163,7 @@ checked. A citation-only image in a kind's index,
 `![§<ID>](x.png)`, is no entry: write the link beside it, or the ID is reported
 missing ([authored links](https://github.com/agent-grounds/grund/blob/main/docs/user-facing/structure.md#linking-what-grund-does),
 [example](https://github.com/agent-grounds/grund/blob/main/examples/authored-citations/README.md)).
-Name several paths, `grund fmt <path>... --write`, to rewrite only those
-files in one run.
+`grund fmt <path>... --write` rewrites [only those files](https://github.com/agent-grounds/grund/blob/main/docs/user-facing/structure.md#formatting-selected-files).
 Describe a write by fmt's report: its rewrites, links, kind counts and lock
 changes. Use the
 [maintenance guide](https://github.com/agent-grounds/grund/blob/main/docs/user-facing/structure.md#maintaining-declarations)

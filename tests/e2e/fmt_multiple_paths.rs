@@ -7,14 +7,14 @@
 //! and `relative_paths = false` (§FS-cli.3.4), and a path naming the config root makes the union
 //! that root's run, locks included (§FS-section-lock.write.rules).
 //!
-//! Each test marked `red until #1500` fails today on the refusal the issue reports,
-//! `error: fmt takes at most one path argument`, exit `2`. The unmarked tests are controls that
-//! pass today and must keep passing: one path and every other command are unchanged (§FS-cli.3.2).
+//! The order of the paths changes neither the rows nor the warnings. The controls pin what stays
+//! as it was: one path runs as it always ran, and every other command still refuses a second path
+//! (§FS-cli.3.2).
 
 #[path = "support/fmt_paths.rs"]
 mod support;
 use support::{
-    Run, changed, cli_base_project, cross_refs_project, linked_heading_project, lock_project,
+    Run, Tree, changed, cli_base_project, cross_refs_project, linked_heading_project, lock_project,
     notes_project,
 };
 
@@ -218,6 +218,77 @@ fn the_order_of_the_paths_changes_nothing() {
     let written = tree.grund(&fmt_args(&forward, &["--write"]));
     assert_eq!(other.grund(&fmt_args(&reverse, &["--write"])), written);
     assert_eq!(tree.snapshot(), other.snapshot());
+}
+
+/// §FS-fmt.1.1: the warnings are the union's as well: a warning one path's own run prints is
+/// printed once, whichever path came first. Here only `stuff`'s walk meets a `[workspace]` block
+/// no enclosing workspace lists (§FS-check.3.29), and the project declares no workspace itself.
+#[test]
+fn the_order_of_the_paths_changes_no_warning() {
+    let tree = Tree::new("order-warnings");
+    let v1 = |name: &str, rest: &str| {
+        format!(
+            "grund_config_version = 1\nproject_name = \"{name}\"\n\n[id]\nformat = \"{{kind}}-{{slug}}\"\n{rest}"
+        )
+    };
+    tree.write(
+        "grund.toml",
+        &v1("root", "\n[scan]\ninclude = [\"docs\", \"stuff\"]\n"),
+    );
+    tree.write("docs/FS-root.md", "# FS-root: Root\n\nRoot.\n");
+    tree.write("docs/n1.md", "note $$FS-root\n");
+    tree.write("stuff/n2.md", "other $$FS-root\n");
+    let members = "\n[workspace]\nmembers = [\"c\"]\n\n[scan]\ninclude = [\"docs\"]\n";
+    tree.write("stuff/b/grund.toml", &v1("b", members));
+    tree.write("stuff/b/docs/FS-b.md", "# FS-b: B\n\nB.\n");
+    tree.write("stuff/b/c/grund.toml", &v1("c", ""));
+    tree.write("stuff/b/c/docs/FS-c.md", "# FS-c: C\n\nC.\n");
+
+    let alone = tree.grund(&["fmt", "stuff", "--check"]);
+    let warning = "warning: stuff/b/grund.toml:7: this [workspace] is listed by no enclosing";
+    assert!(alone.stderr.starts_with(warning), "{alone:?}");
+    let forward = tree.grund(&["fmt", "stuff", "docs/n1.md", "--check"]);
+    assert_eq!(
+        (forward.code, &forward.stderr),
+        (1, &alone.stderr),
+        "{forward:?}"
+    );
+    assert_eq!(
+        tree.grund(&["fmt", "docs/n1.md", "stuff", "--check"]),
+        forward
+    );
+}
+
+/// §FS-fmt.1.1, §FS-fmt.2.3.2: two files each refused for a reading conflict are warned about in
+/// one order, the order of their names, whichever path came first.
+#[cfg(unix)]
+#[test]
+fn the_order_of_the_paths_changes_no_reading_refusal() {
+    let tree = Tree::new("order-readings");
+    tree.write(
+        "grund.toml",
+        "grund_config_version = 2\nproject_name = \"r\"\n[schema.sources]\n\
+         languages = [\"markdown\", \"rust\"]\n[schema.kinds.FS]\nfolders = [\"docs/fs\"]\n\
+         index = false\n",
+    );
+    tree.write("docs/fs/a.md", "# FS-a: A\n\nA.\n");
+    for dir in ["x", "y"] {
+        let target = format!("L{}", dir.to_uppercase());
+        tree.write(&target, "plain $$FS-a\n");
+        tree.write(&format!("{dir}/n.md"), "note $$FS-a\n");
+        for name in ["l.md", "l.rs"] {
+            tree.symlink(&format!("{dir}/{name}"), &format!("../{target}"));
+        }
+    }
+
+    let forward = tree.grund(&["fmt", "x", "y", "--check"]);
+    let refusal = |dir: &str| {
+        format!(
+            "warning: {dir}/l.md: not rewritten: {dir}/l.md and {dir}/l.rs read this file differently\n"
+        )
+    };
+    assert_eq!(forward.stderr, refusal("x") + &refusal("y"), "{forward:?}");
+    assert_eq!(tree.grund(&["fmt", "y", "x", "--check"]), forward);
 }
 
 /// §FS-fmt.requirements.fixed-point over a union.
