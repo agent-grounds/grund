@@ -371,6 +371,32 @@ The [review-checklist example](../../examples/review-checklist/) runs these thre
 then two more from [the next sections](#who-cites-a-set-and-what-a-point-cites-refs---glob-refs---from):
 who cites the points, and what one of them cites.
 
+## Every unit's lines at once: `list --size --format json`
+
+`cover --lines` names the one owner of each line. The other direction, the
+first and last line of every unit, is one `list` call: each JSON size row carries
+`line` and `end_line`, both inclusive
+([§FS-list.3.4.span](../functional-spec/FS-list.md#34span-where-each-rows-site-ends)). A section's span runs through every
+subsection under it, so a parent ends where its last child does:
+
+```console
+$ grund list --size=lines --format json --glob 'FS-cover.6{,.**}' | jq -c '[.section, .line, .end_line, .full_lines]'
+["6",108,174,49]
+["6.1",112,119,5]
+["6.2",120,130,8]
+["6.3",131,160,23]
+["6.4",161,174,11]
+```
+
+`full_lines` is a count of non-blank lines, not a length, so never add it to
+`line`. A read or a diff hunk of lines `first..last` touches the rows of its file
+with `line <= last` and `first <= end_line`. Spans can overlap where `cover`'s
+owner runs do not: a nested declaration's lines lie inside the spans that enclose
+it, and front matter belongs to the first declaration in `cover` but lies above
+that declaration's span. The [coordinate sizes guide](coordinate-sizes.md#join-a-range-of-lines-to-its-points)
+lists every kind of row, and the [coordinate-spans example](../../examples/coordinate-spans/) runs the join
+on a small tree.
+
 ## The pattern grammar
 
 A pattern is `[<qualifier>/]<body>` ([§FS-coordinate-globs.grammar](../functional-spec/FS-coordinate-globs.md#grammar-grammar)). Its first component, the ID

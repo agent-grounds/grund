@@ -3,12 +3,13 @@
 
 import dataclasses
 import inspect
+import json
 from pathlib import Path
 import unittest
 import typing
 
 from adapter import binding, plain
-from support import fixture, temporary, tree_bytes
+from support import REPO, fixture, temporary, tree_bytes
 
 # (positional defaults: Ellipsis means required, keyword defaults). root is added
 # to tree operations. This is the approved inventory, not native signature guesses.
@@ -316,6 +317,19 @@ class ApiTests(unittest.TestCase):
             self.assertIsNone(query.section)
             with self.assertRaises(dataclasses.FrozenInstanceError):
                 query.id = "changed"
+
+    def test_size_entries_carry_the_cli_end_line(self):
+        # §FS-list.3.4.span: each entry's end_line is the CLI row's, an int on every entry.
+        case = "list-size-spans"
+        golden = REPO / "tests/e2e/cases" / case / "expected.stdout"
+        rows = [json.loads(line) for line in golden.read_text(encoding="utf-8").splitlines()]
+        with temporary() as temp:
+            result = self.g.list_sizes(root=fixture(temp, case), units=("lines",))
+        self.assertEqual([(r["id"], r["section"], r["line"], r["end_line"]) for r in rows],
+                         [(e.id, e.section, e.line, e.end_line) for e in result.entries])
+        self.assertTrue(all(type(e.end_line) is int for e in result.entries))
+        fields = [f.name for f in dataclasses.fields(result.entries[0])]
+        self.assertEqual("end_line", fields[fields.index("line") + 1])
 
     def test_setup_instructions_are_the_whole_guide(self):
         # §FS-distribution.3.3.5: the text `--full` prints, the core through the last section.

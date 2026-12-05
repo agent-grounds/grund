@@ -8,6 +8,10 @@
 use serde_json::{Value, json};
 use std::collections::BTreeMap;
 
+// §FS-list.3.4.span: where each size row's site ends.
+#[path = "agreement_spans.rs"]
+mod spans;
+
 pub struct Decl {
     pub id: String,
     pub kind: String,
@@ -105,7 +109,7 @@ pub fn line_text(text: &str, line: usize) -> &str {
         .trim_end_matches('\r')
 }
 
-fn blank(line: &str) -> bool {
+pub fn blank(line: &str) -> bool {
     line.bytes().all(|b| b.is_ascii_whitespace())
 }
 
@@ -362,7 +366,7 @@ impl Model {
             .ok_or_else(|| format!("no input file {file}"))
     }
 
-    fn markdown(file: &str) -> bool {
+    pub fn markdown(file: &str) -> bool {
         file.ends_with(".md")
     }
 

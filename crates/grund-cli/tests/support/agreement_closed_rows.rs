@@ -105,7 +105,7 @@ fn placement_a_declaration_listed_at_its_stub_is_a_divergence() {
     answers.insert(
         "list-size",
         json!({"result":{"entries":[{"id":"FS-alpha","project":null,
-        "path":"src/target.rs","line":1,"stub":false,"duplicate":false}]}}),
+        "path":"src/target.rs","line":1,"end_line":3,"stub":false,"duplicate":false}]}}),
     );
     let mut errors = Vec::new();
     let calls = capture(|| {

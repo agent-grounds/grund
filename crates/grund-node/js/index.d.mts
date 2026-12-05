@@ -90,7 +90,7 @@ export type ListSummary = { readonly project: string | null; readonly kind: stri
 export type ListResult = Cautions & { readonly outputFormat: string; readonly workspace: boolean;
   readonly entries: readonly ListEntry[]; readonly summaries: readonly ListSummary[]; readonly scanErrors: readonly ScanError[];
   readonly note: string | null };
-export type SizeEntry = Omit<ListEntry, 'title' | 'refs' | 'valueRoots'> & {
+export type SizeEntry = Omit<ListEntry, 'title' | 'refs' | 'valueRoots'> & { readonly endLine: number;
   readonly measurements: readonly { readonly unit: SizeUnit; readonly lead: number | null; readonly full: number | null }[] };
 export type SizeResult = Cautions & { readonly outputFormat: string; readonly workspace: boolean;
   readonly entries: readonly SizeEntry[]; readonly scanErrors: readonly ScanError[]; readonly note: string | null };

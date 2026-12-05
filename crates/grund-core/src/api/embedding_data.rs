@@ -82,7 +82,7 @@ impl Data for FmtLockFile {
 record!(IdProposal; id, kind, number, slug, folder, file, e2e_case_dir,
     file_holds_single_declaration);
 record!(ListSizeEntry; project, id, section, section_separator, kind, path, line,
-    stub, defines, duplicate, measurements);
+    end_line, stub, defines, duplicate, measurements);
 impl Data for ListSizeMeasurement {
     fn data(&self) -> Value {
         json!({"unit": self.unit.as_str(),

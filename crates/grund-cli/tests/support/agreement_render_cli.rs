@@ -120,6 +120,8 @@ impl View<'_> {
                     "duplicate":e["duplicate"]});
                 if size {
                     row["section"] = e["section"].clone();
+                    // §FS-output-shapes.5.2: a size row's end, beside its `line`.
+                    row["end_line"] = e["end_line"].clone();
                     for m in e["measurements"].as_array().unwrap() {
                         let unit = m["unit"].as_str().unwrap();
                         row[format!("lead_{unit}")] = m["lead"].clone();

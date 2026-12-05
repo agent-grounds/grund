@@ -188,7 +188,6 @@ fn key_after_line(row: &str) -> &str {
 /// The issue's own shape: a parent section ends where its last subsection ends, blanks at the
 /// end of the file included, and that end is not `line + full_lines - 1`.
 #[test]
-#[ignore = "red until #1503 adds end_line to list --size rows; implement removes this"]
 fn a_declaration_and_a_parent_section_end_at_their_last_descendant() {
     let tree = Tree::new("ordinary");
     let rows = tree.rows("--size=lines", &[]);
@@ -227,7 +226,6 @@ fn a_declaration_and_a_parent_section_end_at_their_last_descendant() {
 /// A heading the next line's heading ends spans one line; a blank before the heading that ends a
 /// body counts, and a closing heading ends it (§FS-declarations.body).
 #[test]
-#[ignore = "red until #1503 adds end_line to list --size rows; implement removes this"]
 fn a_heading_alone_spans_one_line_and_a_blank_before_the_next_heading_counts() {
     let tree = Tree::new("heading");
     let p = "docs/fs/FS-bare.md";
@@ -244,7 +242,6 @@ fn a_heading_alone_spans_one_line_and_a_blank_before_the_next_heading_counts() {
 /// A nested declaration is its own site inside the enclosing span, where `cover` hands its lines
 /// to the nested owner (§FS-cover.6.2): the span is not the owner run.
 #[test]
-#[ignore = "red until #1503 adds end_line to list --size rows; implement removes this"]
 fn a_nested_declaration_overlaps_the_span_cover_splits() {
     let tree = Tree::new("nested");
     let p = "docs/fs/FS-nest.md";
@@ -265,7 +262,6 @@ fn a_nested_declaration_overlaps_the_span_cover_splits() {
 /// Front matter is its own slices, outside the body: `cover` gives its lines to the declaration's
 /// front-matter sections, and the declaration's span still starts at its heading.
 #[test]
-#[ignore = "red until #1503 adds end_line to list --size rows; implement removes this"]
 fn front_matter_spans_its_slices_outside_the_declarations_span() {
     let tree = Tree::new("front-matter");
     let p = "docs/adr/ADR-cache.md";
@@ -290,7 +286,6 @@ fn front_matter_spans_its_slices_outside_the_declarations_span() {
 
 /// Each claimant of a duplicated declaration or section keeps the span at its own site.
 #[test]
-#[ignore = "red until #1503 adds end_line to list --size rows; implement removes this"]
 fn duplicate_claimants_keep_their_own_spans() {
     let tree = Tree::new("duplicates");
     let (a, b) = ("docs/fs/FS-dup-a.md", "docs/fs/FS-dup-b.md");
@@ -307,7 +302,6 @@ fn duplicate_claimants_keep_their_own_spans() {
 
 /// A broken stub's row is its one line, its measurements still null.
 #[test]
-#[ignore = "red until #1503 adds end_line to list --size rows; implement removes this"]
 fn a_broken_stub_spans_its_one_line() {
     let tree = Tree::new("broken-stub");
     let rows = tree.rows("--size=lines", &[]);
@@ -319,7 +313,6 @@ fn a_broken_stub_spans_its_one_line() {
 /// A source declaration ends at its comment block, or before the next declaration line in it,
 /// never in the code below; a paired stub's row carries that span at the target.
 #[test]
-#[ignore = "red until #1503 adds end_line to list --size rows; implement removes this"]
 fn a_source_declaration_ends_at_its_comment_block_and_a_paired_stub_carries_it() {
     let tree = Tree::new("source");
     let p = "src/lib.rs";
@@ -337,7 +330,6 @@ fn a_source_declaration_ends_at_its_comment_block_and_a_paired_stub_carries_it()
 /// A paired stub whose target the scan does not read still prints the target's site and span
 /// (§FS-declarations.stubs.pairing); the shape of `list-size-stub-unscanned-target-json`.
 #[test]
-#[ignore = "red until #1503 adds end_line to list --size rows; implement removes this"]
 fn a_paired_stub_carries_the_span_of_a_target_outside_the_scan() {
     let config = "grund_config_version = 1\nproject_name = \"fixture\"\n\n[reference]\n\
                   strict = true\nrequire_grounding = false\n\n[id]\nformat = \"{kind}-{slug}\"\n\n\
@@ -375,7 +367,6 @@ fn a_paired_stub_carries_the_span_of_a_target_outside_the_scan() {
 
 /// A value row spans its member or element slice, an invalid one included (§FS-values.2.2.2).
 #[test]
-#[ignore = "red until #1503 adds end_line to list --size rows; implement removes this"]
 fn value_rows_span_their_member_and_element_slices() {
     let tree = Tree::new("values");
     let (json, yaml) = ("values/limits.json", "values/more.yaml");
@@ -400,7 +391,6 @@ fn value_rows_span_their_member_and_element_slices() {
 /// An E2E case, which no heading declares, spans line 1 to 1 at its directory, whatever its
 /// manifest measures (§FS-declarations.e2e-case.id).
 #[test]
-#[ignore = "red until #1503 adds end_line to list --size rows; implement removes this"]
 fn an_e2e_case_spans_its_first_line() {
     let config = "grund_config_version = 2\nproject_name = \"cases\"\n\n[schema]\n\
                   slug_pattern = \"[a-z][a-z-]*\"\n\n[schema.kinds.E2E]\nfolders = [\"tests/e2e\"]\n";
@@ -417,7 +407,6 @@ fn an_e2e_case_spans_its_first_line() {
 
 /// A glob that selects only a parent section still prints its whole span.
 #[test]
-#[ignore = "red until #1503 adds end_line to list --size rows; implement removes this"]
 fn a_glob_narrowed_section_still_ends_at_its_last_descendant() {
     let tree = Tree::new("glob");
     let rows = tree.rows("--size=lines", &["--glob", "FS-span.2"]);
@@ -430,7 +419,6 @@ fn a_glob_narrowed_section_still_ends_at_its_last_descendant() {
 
 /// `end_line` follows `line` on every row under every unit selection; text rows do not change.
 #[test]
-#[ignore = "red until #1503 adds end_line to list --size rows; implement removes this"]
 fn end_line_follows_line_whatever_units_are_selected() {
     let tree = Tree::new("units");
     for size in [
@@ -455,7 +443,6 @@ fn end_line_follows_line_whatever_units_are_selected() {
 
 /// The `--size` help line says that `lines` counts non-blank lines (§FS-list.1.5).
 #[test]
-#[ignore = "red until #1503 adds end_line to list --size rows; implement removes this"]
 fn size_help_says_lines_counts_non_blank_lines() {
     let tree = Tree::with("help", CONFIG, &[]);
     let help = tree.stdout(&["list", "--help"]);

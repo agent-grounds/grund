@@ -117,7 +117,7 @@ pub(crate) use link_targets::{
     takes_heading_anchor,
 };
 pub(crate) use mount::Mounted;
-pub(crate) use point_body::point_body_pair;
+pub(crate) use point_body::{point_body_pair, point_site_end};
 pub(crate) use project_scan::{report_unwalked_path, scan_failure_refusal, stopping_failure};
 pub(crate) use section_lock::{
     EntryVerdict, LockJudgement, judge_section_locks, recorded_text_now_at,

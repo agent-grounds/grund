@@ -186,6 +186,7 @@ fn entry(title: String, line: usize, slice: &str, end_line: usize) -> SectionInf
             text: slice.to_string(),
             end_line,
         }),
+        value_end: None,
     }
 }
 

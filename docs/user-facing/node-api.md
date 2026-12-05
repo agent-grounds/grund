@@ -57,7 +57,7 @@ relative to that captured cwd. Output paths and byte columns follow core rules.
 | `showBatch(queries, options?)` | root, mode, globs; null discovers all coordinates, kept where `globs` match, [] returns before discovery; ordered success/failure records and note |
 | `refs(id, options?)` | root, section, descendants, globs, from; a null ID with globs or from; hits, summaries, totals, note and scanErrors |
 | `list(options?)` | root, kinds, projects, unused, selector, globs; entries, summaries and note |
-| `listSizes(options?)` | list options, units (lines/words/bytes), positive top; ordered nullable measurements and note |
+| `listSizes(options?)` | list options, units (lines/words/bytes), positive top; entries, each with its site's `line` and `endLine` (its last line, inclusive) and ordered nullable measurements, and note |
 | `cover(options?)` | root, globs; files including empty files and full citing-side coordinates, and note |
 | `fmt(options?)` | root, write=false, marker=false, crossRefs=false; changes (each with its `counts` per kind and a lock row's `lockFile`), scanErrors, refusedWrites |
 | `proposeId(kind, title, options?)` | root, width=3; proposed ID and authoring hints, no writes |

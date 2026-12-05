@@ -9,7 +9,8 @@ With no PATH, the run covers the whole project or workspace discovered from the 
 
 Output is one line per declared ID, `<ID>  <path>:<line>  <title>`, sorted by ID.
 Stub-and-inline pairs collapse to one line; a duplicate-declared ID gets a line per home.
-Size mode adds every citable section and reports selected lead/full measurement pairs.
+Size mode adds every citable section and reports selected lead/full measurement pairs;
+its JSON rows also carry `end_line`, the last line of each coordinate's site.
 
 Options:
   --kind KIND[,KIND]  only selected kinds; repeatable       e.g. grund list --kind FS,AR
@@ -18,7 +19,7 @@ Options:
   --unused            only declarations nothing cites yet (skips a configured E2E kind unless selected)
   --summary           one row per kind with count and home  e.g. grund list --summary
   --total             only the count of the rows             e.g. grund list --glob 'FS-*' --total
-  --size[=lines,words,bytes]  coordinate lead/full sizes; bare selects all three units
+  --size[=lines,words,bytes]  coordinate lead/full sizes (`lines` counts non-blank lines); bare selects all three units
   --top N             largest N leads by the first selected unit; requires --size
   --format text|json   text (default) is the table on stdout; json emits NDJSON (adds `refs` count).
   --path-base project|invocation

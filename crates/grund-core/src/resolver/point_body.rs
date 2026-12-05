@@ -22,7 +22,9 @@ use super::body::slice_site;
 use super::e2e_body::show_e2e_case;
 use crate::config::{Frame, Schema};
 use crate::grammar::{flatten_cross_ref_links, render_declaration_id};
-use crate::model::{Declaration, DeclarationSource, FileRecords, Id, SectionInfo, ShowRenderMode};
+use crate::model::{
+    Declaration, DeclarationSource, FileRecords, HeadingKind, Id, SectionInfo, ShowRenderMode,
+};
 use crate::scanner::SliceSink;
 
 /// Return the lead/full text pair for one catalog site. JSON values and E2E
@@ -114,4 +116,46 @@ pub(crate) fn point_body_pair(
     lead = flatten_cross_ref_links(&lead, reading.lexical, reading.markdown);
     full = flatten_cross_ref_links(&full, reading.lexical, reading.markdown);
     Ok(Some((lead, full)))
+}
+
+/// The last line of the site [`point_body_pair`] measures, one-based and inclusive
+/// (§FS-list.3.4.span): read off the extents the scan recorded, never off a measured
+/// body, and never a second reading of nesting.
+///
+/// A Markdown or source declaration ends where its recorded heading's body does, the
+/// record `show` slices: the catalog's `body_end` is filled only on the runs that
+/// classify citations. A stub and an E2E case span their own line, and a JSON or YAML
+/// member its member slice, as their records were built. A section ends at its recorded
+/// heading's end, capped at the body; a front-matter coordinate at its slice's end
+/// (§FS-fields.front-matter.coordinates); a value component at its element slice's
+/// (§FS-values.2.2.2).
+pub(crate) fn point_site_end(
+    files: &FileRecords,
+    declaration: &Declaration,
+    section: Option<(&str, &SectionInfo)>,
+) -> usize {
+    let record = files.get(&declaration.file);
+    let text = !declaration.is_stub
+        && declaration.e2e_case.is_none()
+        && matches!(declaration.source, DeclarationSource::Text);
+    let body_end = match record.filter(|_| text) {
+        Some(record) => record.declaration_end(declaration.line),
+        None => declaration.body_end.max(declaration.line),
+    };
+    let Some((path, info)) = section else {
+        return body_end;
+    };
+    if let Some(slice) = &info.front_matter {
+        return slice.end_line;
+    }
+    if let Some(end) = info.value_end {
+        return end;
+    }
+    record
+        .and_then(|record| record.heading_at(info.line))
+        .filter(|heading| matches!(heading.kind, HeadingKind::Section | HeadingKind::Duplicate))
+        .filter(|heading| heading.path.as_deref() == Some(path))
+        .map_or(info.line, |heading| {
+            heading.end.min(body_end).max(info.line)
+        })
 }

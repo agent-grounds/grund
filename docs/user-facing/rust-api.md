@@ -112,6 +112,21 @@ for declaration in catalog.declarations.values().flatten() {
 }
 ```
 
+Print where every declaration and section lies, as `grund list --size --format json`
+does. Each `ListSizeEntry` names its site by `path`, `line` and `end_line`, both
+lines inclusive, and `end_line` is the last line of the coordinate's source, not a
+measurement ([§FS-list.3.4.span](../functional-spec/FS-list.md#34span-where-each-rows-site-ends)):
+
+```rust
+use grund_core::{ListSizeOpts, list_sizes};
+
+let output = list_sizes(ListSizeOpts::default())?;
+for entry in &output.entries {
+    let section = entry.section.as_deref().unwrap_or("");
+    println!("{} {section} {}:{}-{}", entry.id, entry.path, entry.line, entry.end_line);
+}
+```
+
 Install an integration, as `grund integrations kitty --write` does
 ([§FS-distribution.3.1.3](../functional-spec/FS-distribution.md#313-integrations-is-the-one-integrations-entry-point)):
 

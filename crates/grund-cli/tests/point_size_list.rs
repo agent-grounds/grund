@@ -155,7 +155,7 @@ fn size_rows_cover_every_source_form_and_measure_the_show_slices() {
     let rows = records(&all);
     let raw = stdout(&all);
     assert!(raw.lines().next().unwrap().starts_with(
-        "{\"id\":\"AR-inline\",\"section\":null,\"kind\":\"AR\",\"path\":\"src/lib.rs\",\"line\":1,\"stub\":false,\"defines\":null,\"duplicate\":false,\"lead_words\":"
+        "{\"id\":\"AR-inline\",\"section\":null,\"kind\":\"AR\",\"path\":\"src/lib.rs\",\"line\":1,\"end_line\":3,\"stub\":false,\"defines\":null,\"duplicate\":false,\"lead_words\":"
     ));
     for line in raw.lines() {
         assert!(line.find("lead_words").unwrap() < line.find("full_words").unwrap());

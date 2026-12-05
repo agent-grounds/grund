@@ -174,6 +174,10 @@ pub(super) fn enroll_json_member(
                 value_root: None,
                 relative: false,
                 front_matter: None,
+                // §FS-list.3.4.span: the line of the element slice's last byte.
+                value_end: Some(
+                    json_line_column(text, span.end.saturating_sub(1).max(span.start)).0,
+                ),
             },
         );
     }

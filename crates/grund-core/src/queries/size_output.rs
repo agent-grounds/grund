@@ -72,6 +72,9 @@ pub struct ListSizeEntry {
     pub kind: String,
     pub path: String,
     pub line: usize,
+    /// The inclusive last line of the site `path` and `line` name, the coordinate's
+    /// source span rather than any measurement (§FS-list.3.4.span).
+    pub end_line: usize,
     pub stub: bool,
     pub defines: Option<String>,
     pub duplicate: bool,

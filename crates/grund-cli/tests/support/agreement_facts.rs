@@ -46,6 +46,42 @@ pub fn declarations(
             None => errors.push(format!("list/size physical site: {row} against {peers:?}")),
         }
     }
+    spans(&entries(&answers["list-size"], "entries"), errors);
+}
+
+/// §FS-list.3.4.span: every size row's site runs forward from `line` to `end_line`, and
+/// a section's site lies inside a site of its declaration in the same file, or, as a
+/// front-matter coordinate, wholly above that declaration's line
+/// (§FS-fields.front-matter.coordinates), which is where a span and `cover`'s owner run
+/// part (§FS-cover.6.2).
+fn spans(rows: &[Value], errors: &mut Vec<String>) {
+    let range = |row: &Value| (row["line"].as_u64(), row["end_line"].as_u64());
+    for row in rows {
+        let (Some(line), Some(end)) = range(row) else {
+            errors.push(format!("size row without an integer span: {row}"));
+            continue;
+        };
+        if end < line {
+            errors.push(format!("size row ends before it starts: {row}"));
+        }
+        if row["section"].is_null() {
+            continue;
+        }
+        let held = rows.iter().any(|decl| {
+            let same = decl["section"].is_null()
+                && (&decl["project"], &decl["id"], &decl["path"])
+                    == (&row["project"], &row["id"], &row["path"]);
+            same && match range(decl) {
+                (Some(first), Some(last)) => (first <= line && end <= last) || end < first,
+                _ => false,
+            }
+        });
+        if !held {
+            errors.push(format!(
+                "size section outside its declaration's site: {row}"
+            ));
+        }
+    }
 }
 
 /// Every section a direct `show` returns is in the exhaustive batch and offered

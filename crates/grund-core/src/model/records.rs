@@ -128,6 +128,10 @@ pub struct SectionInfo {
     /// Its slice where the entry lies in the front matter rather than under a
     /// heading, `heading_level` then 0 (§FS-fields.front-matter.coordinates).
     pub(crate) front_matter: Option<FrontMatterSlice>,
+    /// The last line of a value source's element slice, where the entry is a
+    /// component of a JSON or YAML member rather than a heading, kept for a valid
+    /// and an invalid element alike (§FS-values.2.2.2, §FS-list.3.4.span).
+    pub(crate) value_end: Option<usize>,
 }
 
 impl SectionInfo {

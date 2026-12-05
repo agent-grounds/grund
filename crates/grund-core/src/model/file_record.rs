@@ -193,6 +193,15 @@ impl FileRecord {
         self.headings.get(index)
     }
 
+    /// The last line of the body of the declaration whose line is `line`, as its recorded
+    /// heading's extent answers it, and `line` itself where none is recorded
+    /// (§FS-declarations.body): the one reading the catalog's body span and the size
+    /// row's `end_line` both take (§FS-list.3.4.span).
+    pub(crate) fn declaration_end(&self, line: usize) -> usize {
+        self.heading_at(line)
+            .map_or(line, |heading| heading.end.max(line))
+    }
+
     /// The headings on lines `first..=last`.
     pub(crate) fn headings_between(&self, first: usize, last: usize) -> &[RecordedHeading] {
         let from = self

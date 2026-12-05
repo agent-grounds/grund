@@ -22,7 +22,11 @@ await api.showBatch([{ id: 'FS-example', section: null }], { root });
 await api.showBatch(null, { root });
 await api.refs('FS-example', { root, descendants: true });
 await api.list({ root, kinds: ['FS'], projects: [], unused: true, selector: null });
-await api.listSizes({ root, units: ['bytes', 'words'], top: 1 });
+const sizes = await api.listSizes({ root, units: ['bytes', 'words'], top: 1 });
+// §FS-distribution.3.2.2: a size entry's last line is a readonly number, `endLine`.
+const endLine: number = sizes.entries[0]!.endLine;
+// @ts-expect-error size entries are readonly
+sizes.entries[0]!.endLine = endLine;
 await api.cover({ root });
 await api.fmt({ root, write: false, marker: true, crossRefs: false });
 await api.proposeId('FS', 'Example', { root, width: 3 });

@@ -170,7 +170,8 @@ fn list_size_coordinate(entry: &ListSizeEntry) -> String {
 }
 
 /// §FS-list.3.4 / §FS-output-shapes.5.2: size-mode NDJSON has its own fixed
-/// metadata prefix and appends only selected lead/full pairs in caller order.
+/// metadata prefix, `end_line` right after `line` on every row (§FS-list.3.4.span),
+/// and appends only selected lead/full pairs in caller order.
 fn render_list_size_entry_json(entry: &ListSizeEntry) -> String {
     let project_field = entry
         .project
@@ -188,13 +189,14 @@ fn render_list_size_entry_json(entry: &ListSizeEntry) -> String {
         .map(|target| format!("\"{}\"", json_escape(target)))
         .unwrap_or_else(|| "null".to_string());
     let mut json = format!(
-        "{{{}\"id\":\"{}\",\"section\":{},\"kind\":\"{}\",\"path\":\"{}\",\"line\":{},\"stub\":{},\"defines\":{},\"duplicate\":{}",
+        "{{{}\"id\":\"{}\",\"section\":{},\"kind\":\"{}\",\"path\":\"{}\",\"line\":{},\"end_line\":{},\"stub\":{},\"defines\":{},\"duplicate\":{}",
         project_field,
         json_escape(&entry.id),
         section,
         json_escape(&entry.kind),
         json_escape(&entry.path),
         entry.line,
+        entry.end_line,
         entry.stub,
         defines,
         entry.duplicate,
