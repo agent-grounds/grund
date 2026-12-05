@@ -43,7 +43,6 @@ fn rows_for(run: &Run, files: &[&str]) -> String {
 /// two and nothing else, `--write` changes exactly the files the preview named, as many lines in
 /// each as it had rows (§FS-fmt.7.3), and the neighbours keep their pending rewrites.
 #[test]
-#[ignore = "red until #1500 grund fmt takes several paths; implement removes this"]
 fn fmt_formats_the_named_files_and_leaves_an_unselected_dirty_neighbour() {
     let tree = notes_project("neighbour");
     let whole = tree.grund(&["fmt", "docs", "--check"]);
@@ -96,7 +95,6 @@ fn fmt_formats_the_named_files_and_leaves_an_unselected_dirty_neighbour() {
 
 /// §FS-fmt.7.1: with no link between them, a union writes what each file's own run writes.
 #[test]
-#[ignore = "red until #1500 grund fmt takes several paths; implement removes this"]
 fn fmt_over_two_files_writes_what_each_files_own_run_writes() {
     let sequence = notes_project("sequence");
     for file in [A, B] {
@@ -113,7 +111,6 @@ fn fmt_over_two_files_writes_what_each_files_own_run_writes() {
 /// writes the new anchor into the file that links to it, where that file's own run writes the
 /// old one. The union leaves what the whole run leaves, and `fmt --check` passes straight after.
 #[test]
-#[ignore = "red until #1500 grund fmt takes several paths; implement removes this"]
 fn a_link_to_a_heading_another_named_file_rewrites_takes_the_anchor_the_union_leaves() {
     let (beta, notes) = ("docs/FS-002-beta.md", "docs/heading-notes.md");
     let sequence = linked_heading_project("linked-sequence");
@@ -144,7 +141,6 @@ fn a_link_to_a_heading_another_named_file_rewrites_takes_the_anchor_the_union_le
 /// §FS-fmt.1.1: overlapping folders, a file named twice and two spellings of one file give one
 /// edit and one row, the same as the folder alone, in either mode.
 #[test]
-#[ignore = "red until #1500 grund fmt takes several paths; implement removes this"]
 fn overlapping_folders_and_duplicate_spellings_are_one_file_and_one_row() {
     let overlap = [
         "docs/notes",
@@ -168,7 +164,6 @@ fn overlapping_folders_and_duplicate_spellings_are_one_file_and_one_row() {
 /// is spelled as one walk of the root spells it, whichever name came first.
 #[cfg(unix)]
 #[test]
-#[ignore = "red until #1500 grund fmt takes several paths; implement removes this"]
 fn a_file_reached_under_two_names_is_spelled_as_one_walk_spells_it() {
     let tree = notes_project("two-names");
     tree.symlink("docs/alias", "notes");
@@ -202,7 +197,6 @@ fn a_file_reached_under_two_names_is_spelled_as_one_walk_spells_it() {
 /// §FS-fmt.1.1: rows follow the walk's order, not the paths', so reversed paths print the same
 /// bytes and leave the same tree, and the rows are the one walk's rows of the named files.
 #[test]
-#[ignore = "red until #1500 grund fmt takes several paths; implement removes this"]
 fn the_order_of_the_paths_changes_nothing() {
     let forward = ["docs/other/d.md", "src/lib.rs", B, A];
     let reverse = [A, B, "src/lib.rs", "docs/other/d.md"];
@@ -228,7 +222,6 @@ fn the_order_of_the_paths_changes_nothing() {
 
 /// §FS-fmt.requirements.fixed-point over a union.
 #[test]
-#[ignore = "red until #1500 grund fmt takes several paths; implement removes this"]
 fn a_second_run_over_the_same_union_changes_nothing() {
     let tree = notes_project("fixed-point");
     let first = tree.grund(&["fmt", A, B, "--write"]);
@@ -256,7 +249,6 @@ fn a_second_run_over_the_same_union_changes_nothing() {
 /// grund#1500's version-1 form: three folders with `--cross-refs` are one run that writes what
 /// the three runs write, and the fourth folder keeps its pending rewrites.
 #[test]
-#[ignore = "red until #1500 grund fmt takes several paths; implement removes this"]
 fn version_one_folders_with_cross_refs_are_one_run() {
     let folders = ["docs/rules", "docs/engines", "docs/patents"];
     let sequence = cross_refs_project("cross-refs-sequence");
@@ -283,7 +275,6 @@ fn version_one_folders_with_cross_refs_are_one_run() {
 /// §FS-cli.3.4, §FS-config.3.6.1: with several paths the invocation base is the deepest
 /// directory holding every path's one-path base, `docs` for `docs/notes` and `docs/other`.
 #[test]
-#[ignore = "red until #1500 grund fmt takes several paths; implement removes this"]
 fn fmt_rows_over_several_paths_are_spelled_from_their_deepest_common_base() {
     let pair = [A, "docs/other/d.md"];
     let flag = notes_project("base-flag");
@@ -319,7 +310,6 @@ fn fmt_rows_over_one_path_are_spelled_from_its_own_base() {
 /// root's run, locks included, in either order; narrower paths that cover every scanned file
 /// still leave the lock alone.
 #[test]
-#[ignore = "red until #1500 grund fmt takes several paths; implement removes this"]
 fn a_path_naming_the_config_root_makes_the_union_that_roots_run() {
     let lock = ".grund/sections/FS-login.lock";
     let root = lock_project("root-run");

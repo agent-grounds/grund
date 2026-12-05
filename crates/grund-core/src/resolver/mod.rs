@@ -74,6 +74,7 @@ mod body_lines;
 mod citation_target;
 mod context;
 mod e2e_body;
+mod fmt_paths_load;
 mod id_candidates;
 mod index_reached;
 mod legacy_promotion;
@@ -104,6 +105,7 @@ pub(crate) use context::{
     load_resolved_workspace_context, load_workspace_context, load_workspace_projects,
 };
 pub(crate) use e2e_body::show_e2e_case;
+pub(crate) use fmt_paths_load::load_fmt_paths_context;
 pub(crate) use id_candidates::{
     join_alternatives, member_id_candidates, member_id_refs_hint, with_member_id_candidates,
 };

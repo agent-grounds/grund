@@ -235,7 +235,7 @@ pub(crate) fn cli_base_of(start: &Path, root: &Path) -> PathBuf {
 /// directory nor a file, so its report is spelled from the working directory, never from
 /// where discovery climbs (§FS-scan.scope.homes.lookup); every other path keeps
 /// [`cli_base_of`].
-fn run_cli_base(start: &Path, walk_start: &Path, root: &Path) -> PathBuf {
+pub(super) fn run_cli_base(start: &Path, walk_start: &Path, root: &Path) -> PathBuf {
     let refused = fs::canonicalize(start).is_err()
         && path_lookup(start).is_err_and(|error| lookup_refused(&error));
     match refused {
@@ -294,9 +294,10 @@ pub(crate) fn discover_config(invocation: &Invocation) -> Result<Config> {
     if let Some(dir) = selected {
         // §FS-config.1.5: the project's identity resolves links once it is chosen.
         let root = super::canonical_config_root(&dir);
+        let cli_base = invocation.cli_base.clone();
         return config_at(
             &root,
-            &run_cli_base(start, &walk_start, &root),
+            &cli_base.unwrap_or_else(|| run_cli_base(start, &walk_start, &root)),
             None,
             invocation,
         );
@@ -308,15 +309,9 @@ pub(crate) fn discover_config(invocation: &Invocation) -> Result<Config> {
     // §FS-distribution.3.3.3: embedding scopes this fallback to its supplied root.
     // §FS-lsp.2.2.1: an editor's explicit zero-config folder is the project anchor
     // even when the server process started elsewhere.
-    let root = match super::call_scope::embedding_base() {
-        _ if invocation.anchors_zero_config() => crate::sources::canonical_snapshot_path(start),
-        Some(base) => fs::canonicalize(&base).unwrap_or(base),
-        None => std::env::current_dir()
-            .ok()
-            .and_then(|cwd| fs::canonicalize(&cwd).ok())
-            .unwrap_or_else(|| walk_start.clone()),
-    };
-    let cli_base = run_cli_base(start, &walk_start, &root);
+    let root = zero_config_root(invocation, &walk_start);
+    let cli_base =
+        (invocation.cli_base.clone()).unwrap_or_else(|| run_cli_base(start, &walk_start, &root));
     let mut run = Run::of(root, cli_base, invocation);
     // §FS-check.2.2.2: the one place a run learns that no config applies to it.
     run.found_no_config = true;
@@ -324,6 +319,21 @@ pub(crate) fn discover_config(invocation: &Invocation) -> Result<Config> {
     // §FS-check.6.1: zero-config still has effective roots and probes.
     super::observe_config(&config);
     Ok(config)
+}
+
+/// The root of a run no config covers (§GOAL-zero-config): the embedding's base, an
+/// editor's folder, else the working directory, never the path given.
+pub(crate) fn zero_config_root(invocation: &Invocation, walk_start: &Path) -> PathBuf {
+    match super::call_scope::embedding_base() {
+        _ if invocation.anchors_zero_config() => {
+            crate::sources::canonical_snapshot_path(&invocation.path)
+        }
+        Some(base) => fs::canonicalize(&base).unwrap_or(base),
+        None => std::env::current_dir()
+            .ok()
+            .and_then(|cwd| fs::canonicalize(&cwd).ok())
+            .unwrap_or_else(|| walk_start.to_path_buf()),
+    }
 }
 
 /// Load the config rooted at `root` (no upward walk), using `cli_base` for

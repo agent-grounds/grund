@@ -1,9 +1,9 @@
-/// `grund fmt [--check|--write] [--marker]`: normalize citations in bulk —
+/// `grund fmt [--check|--write] [--marker] [PATH...]`: normalize citations in bulk —
 /// rewrite `$$` triggers to `§` and keep cross-reference links current
 /// (§FS-fmt).
 fn command_fmt(args: &[String]) -> ExitCode {
-    let mut path = PathBuf::from(".");
-    let mut path_provided = false;
+    // §FS-fmt.1.1, §FS-cli.3.2: fmt alone takes several paths, one run over their union.
+    let mut paths: Vec<PathBuf> = Vec::new();
     let mut write = false;
     let mut check_flag = false;
     let mut marker = false;
@@ -18,14 +18,7 @@ fn command_fmt(args: &[String]) -> ExitCode {
                 eprintln!("error: unknown flag `{other}`");
                 return ExitCode::from(2);
             }
-            other => {
-                if path_provided {
-                    eprintln!("error: fmt takes at most one path argument");
-                    return ExitCode::from(2);
-                }
-                path = PathBuf::from(other);
-                path_provided = true;
-            }
+            other => paths.push(PathBuf::from(other)),
         }
     }
     if write && check_flag {
@@ -33,8 +26,7 @@ fn command_fmt(args: &[String]) -> ExitCode {
         return ExitCode::from(2);
     }
     let mut opts = FmtOpts::default();
-    opts.path = path;
-    opts.path_provided = path_provided;
+    opts.paths = paths;
     opts.write = write;
     opts.add_marker = marker;
     opts.cross_refs = cross_refs;

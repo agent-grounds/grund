@@ -170,6 +170,8 @@ pub(crate) struct Invocation {
     pub(crate) scope: RunScope,
     pub(crate) path_base: Option<PathBase>,
     pub(crate) buffers: Buffers,
+    /// The CLI base several paths reduce to (§FS-cli.3.4); `None` derives it from `path`.
+    pub(crate) cli_base: Option<PathBuf>,
 }
 
 impl Invocation {
@@ -184,7 +186,15 @@ impl Invocation {
             scope: RunScope::default(),
             path_base: report_path_base(),
             buffers: Buffers::default(),
+            cli_base: None,
         }
+    }
+
+    /// The report base of a run over several paths, reduced from each path's own
+    /// (§FS-cli.3.4), in place of the one `path` alone gives.
+    pub(crate) fn with_cli_base(mut self, cli_base: PathBuf) -> Self {
+        self.cli_base = Some(cli_base);
+        self
     }
 
     /// `grund check --full` (§FS-check.1.3).
@@ -306,6 +316,7 @@ impl Run {
             },
             path_base: self.path_base,
             buffers: self.buffers.clone(),
+            cli_base: None,
         }
     }
 

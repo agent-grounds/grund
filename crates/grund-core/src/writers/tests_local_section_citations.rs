@@ -42,6 +42,7 @@ fn formatter_dry_run_names_only_safe_owned_local_replacements() {
     let output = format_references(FmtOpts {
         path: root.to_path_buf(),
         path_provided: true,
+        paths: Vec::new(),
         write: false,
         add_marker: false,
         cross_refs: false,
@@ -68,6 +69,7 @@ fn formatter_write_expands_owned_local_paths_and_preserves_protected_sites() {
     format_references(FmtOpts {
         path: root.clone(),
         path_provided: true,
+        paths: Vec::new(),
         write: true,
         add_marker: false,
         cross_refs: false,
@@ -128,6 +130,7 @@ fn the_dry_run_omits_a_local_path_its_owner_has_no_heading_for() {
     let output = format_references(FmtOpts {
         path: root.to_path_buf(),
         path_provided: true,
+        paths: Vec::new(),
         write: false,
         add_marker: false,
         cross_refs: false,
@@ -165,6 +168,7 @@ fn the_write_declines_a_local_path_its_owner_has_no_heading_for() {
     format_references(FmtOpts {
         path: root.clone(),
         path_provided: true,
+        paths: Vec::new(),
         write: true,
         add_marker: false,
         cross_refs: false,

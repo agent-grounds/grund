@@ -71,11 +71,20 @@ pub(crate) fn open(invocation: &Invocation) -> Result<Config> {
 /// question first where the run has one: its own pinned targets, or, for a
 /// workspace, any refusal its expansion meets (§FS-config-v2.reader.4.order).
 pub(crate) fn open_refusing(invocation: &Invocation, refuse_missing: bool) -> Result<Config> {
+    open_holding_refusals(invocation.selection, || {
+        open_once(invocation, refuse_missing)
+    })
+}
+
+/// One `open` attempt, asked again for an older refusal where the first met one of the six asked
+/// last (§FS-config-v2.reader.4.order): shared by one path's open and several paths' (§AR-resolver.3.5).
+pub(super) fn open_holding_refusals(
+    selection: Selection,
+    mut attempt: impl FnMut() -> Result<Config>,
+) -> Result<Config> {
     older_refusal_first(|| {
-        let config = open_once(invocation, refuse_missing)?;
-        if holding_last_refusals()
-            && config.workspace_declared
-            && invocation.selection != Selection::Discovery
+        let config = attempt()?;
+        if holding_last_refusals() && config.workspace_declared && selection != Selection::Discovery
         {
             expand_workspace_tree(&mut config.clone())?;
         }
@@ -86,10 +95,16 @@ pub(crate) fn open_refusing(invocation: &Invocation, refuse_missing: bool) -> Re
 fn open_once(invocation: &Invocation, refuse_missing: bool) -> Result<Config> {
     // §AR-resolver.3.1.1: a test can count the resolutions a run makes.
     record_test_config_resolution();
-    let mut config = discover_config(invocation)?;
+    let config = discover_config(invocation)?;
     if refuse_missing {
         refuse_missing_path(&invocation.path)?;
     }
+    opened(config, invocation)
+}
+
+/// What `open()` makes of the config discovery resolved for `invocation`: the member-scope
+/// rewrite, the pinned targets and the workspace boundary (§AR-config.1.5).
+pub(super) fn opened(mut config: Config, invocation: &Invocation) -> Result<Config> {
     let inspection = matches!(
         invocation.selection,
         Selection::Discovery | Selection::Inspection
@@ -189,21 +204,33 @@ fn config_for_member_scope(mut config: Config, invocation: &Invocation) -> Resul
         return Ok(config);
     }
     let start = discovery_start(&invocation.path);
+    let discovered_dir = nearest_config(&start)
+        .map(|(dir, _)| dir)
+        .unwrap_or_else(|| config.root.clone());
+    if let Some(member_root) = scope_member_root(&config, &discovered_dir, &start) {
+        config = config_at(&member_root, &config.cli_base, None, invocation)?;
+    }
+    Ok(config)
+}
+
+/// The member a scope starting at `start`, under the config found in `discovered_dir`, is
+/// rewritten onto (§FS-scan.projects.member): asked once per path of one run, of the config
+/// resolved once for all of them (§AR-resolver.3.5).
+pub(super) fn scope_member_root(
+    config: &Config,
+    discovered_dir: &Path,
+    start: &Path,
+) -> Option<std::path::PathBuf> {
+    if !config.workspace_declared {
+        return None;
+    }
     let entries: Vec<_> = config
         .workspace_members
         .iter()
         .chain(config.workspace_optional_members.iter())
         .cloned()
         .collect();
-    let discovered_dir = nearest_config(&start)
-        .map(|(dir, _)| dir)
-        .unwrap_or_else(|| config.root.clone());
-    if let Some(member_root) =
-        member_root_for_scope(&config.root, &discovered_dir, &start, &entries)
-    {
-        config = config_at(&member_root, &config.cli_base, None, invocation)?;
-    }
-    Ok(config)
+    member_root_for_scope(&config.root, discovered_dir, &start, &entries)
 }
 
 pub(super) fn workspace_members_error(config: &Config, message: String) -> anyhow::Error {

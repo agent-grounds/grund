@@ -21,31 +21,34 @@ use crate::grammar::FMT_DIRECTIVE;
 use crate::model::{Catalog, Code, Diagnostic, ReadingConflict};
 use crate::resolver::{SettledHeadings, ShorthandTargets, WorkspaceContext, index_link_targets};
 use crate::scanner::{
-    ApiScanError, api_scan_error, may_give_locked_heading, walk_scannable_files,
-    walk_scannable_files_reporting, with_e2e_case_failures,
+    ApiScanError, ScanError, WalkedTree, api_scan_error, may_give_locked_heading,
+    walk_scannable_files, walk_scannable_files_reporting, walk_union, with_e2e_case_failures,
 };
 
 /// §FS-fmt.6.7.2: whether this invocation turns the cross-reference pass on by
 /// itself — `[fmt.cross_refs] enabled` and at least one Markdown file in its
 /// scope, identically for dry-run and write mode.
+/// Several paths ask it of their union (§FS-fmt.1.1), so a source file named beside
+/// Markdown is in a run that needs the whole declaration set (§FS-fmt.3.2).
 pub(crate) fn auto_cross_refs_for_scope(
     config: &Config,
-    scope: Option<&Path>,
+    scopes: &[&Path],
     explicit_scope: bool,
 ) -> Result<bool> {
     if !config.fmt_cross_refs_enabled {
         return Ok(false);
     }
-    scope_contains_markdown(config, scope, explicit_scope)
+    for scope in scopes {
+        if scope_contains_markdown(config, scope, explicit_scope)? {
+            return Ok(true);
+        }
+    }
+    Ok(false)
 }
 
-fn scope_contains_markdown(
-    config: &Config,
-    scope: Option<&Path>,
-    explicit_scope: bool,
-) -> Result<bool> {
+fn scope_contains_markdown(config: &Config, scope: &Path, explicit_scope: bool) -> Result<bool> {
     Ok(
-        walk_scannable_files(config.schema(), config.frame(), scope, explicit_scope)?
+        walk_scannable_files(config.schema(), config.frame(), Some(scope), explicit_scope)?
             .iter()
             .any(|path| config.reading(path).markdown),
     )
@@ -143,13 +146,17 @@ pub(crate) struct FmtRunOpts<'a> {
 /// where a guard at each call site is the shape §FS-fmt.7.4 records failing.
 /// The lock pass then judges the tree the plan leaves, not the one the walk
 /// read (§FS-section-lock.write.rules).
+///
+/// Several `scopes` are one run over their union (§FS-fmt.1.1): one walk per path,
+/// merged, then one plan, so one complete scan and one settling of headings serve
+/// every path (§AR-resolver.3.5).
 pub(crate) fn fmt_tree(
     config: &Config,
-    scope: Option<&Path>,
+    scopes: &[&Path],
     explicit_scope: bool,
     opts: &FmtRunOpts<'_>,
 ) -> Result<FmtTreeOutcome> {
-    let plan = plan_tree(config, scope, explicit_scope, opts)?;
+    let plan = plan_tree(config, scopes, explicit_scope, opts)?;
     // §FS-section-lock.write.rules: a run over the whole project brings the locks along.
     let locks = match plan.judged(config, opts.render)? {
         // One project's walk leaves every other project as it was loaded.
@@ -165,7 +172,7 @@ pub(crate) fn fmt_tree(
 /// (§FS-section-lock.write.rules).
 pub(super) fn plan_tree<'a>(
     config: &Config,
-    scope: Option<&Path>,
+    scopes: &[&Path],
     explicit_scope: bool,
     opts: &FmtRunOpts<'a>,
 ) -> Result<TreePlan<'a>> {
@@ -181,8 +188,19 @@ pub(super) fn plan_tree<'a>(
     // §FS-fmt.6.3: the link pass needs the whole project's declarations, because
     // a wrap's URL comes from a home file that may sit outside the rewrite scope.
     // §FS-fmt.2.4's scan is deferred instead, to the first shorthand candidate.
-    let mut walked =
-        walk_scannable_files_reporting(config.schema(), config.frame(), scope, explicit_scope)?;
+
+    // §FS-fmt.1.1: one walk per path, each with its own ignore, extension and reading rules.
+    let mut walks = scopes
+        .iter()
+        .map(|scope| {
+            walk_scannable_files_reporting(
+                config.schema(),
+                config.frame(),
+                Some(scope),
+                explicit_scope,
+            )
+        })
+        .collect::<Result<Vec<_>>>()?;
     // §FS-fmt.2.5.1: the files this config takes out of every rewrite. The walk
     // above is untouched — only what happens to each file's bytes changes.
     let excluded = fmt_excluded(config)?;
@@ -194,8 +212,8 @@ pub(super) fn plan_tree<'a>(
     } else {
         KindIndexFiles::empty()
     };
-    let index_in_scope =
-        !index_files.is_empty() && walked.files.iter().any(|path| index_files.contains(path));
+    let index_in_scope = !index_files.is_empty()
+        && (walks.iter()).any(|walked| walked.files.iter().any(|path| index_files.contains(path)));
     let link_pass = cross_refs || index_in_scope;
     let owned_findings = if link_pass && precomputed_findings.is_none() {
         Some(CompleteScan::of_tree_or_abort(config, opts.render)?)
@@ -217,6 +235,20 @@ pub(super) fn plan_tree<'a>(
     // §FS-fmt.2.4: built once for the whole walk, not once per line — see
     // `ShorthandTargets`. Rebuilt at most once, when the deferred scan lands.
     let mut shorthand_targets = ShorthandTargets::new(config.frame(), findings, workspace);
+    // §FS-fmt.3.1: the paths this walk could not read, rendered here while the
+    // config that names them is at hand — the same account `check` owes of the
+    // tree it walks (§FS-check.2.4).
+
+    // §FS-fmt.7.2, §FS-declarations.e2e-case.failure: a run that read the declaration set met
+    // every case and refused on a bad one; any other reads the cases `check` reads on each scope.
+    if findings.is_none() {
+        for (scope, walked) in scopes.iter().zip(&mut walks) {
+            walked.errors = unread_without_findings(config, scope, explicit_scope, walked)?;
+        }
+    }
+    // §FS-fmt.1.1: the paths' walks are one walk from here on.
+    let mut walked = walk_union(walks);
+    let unread = std::mem::take(&mut walked.errors);
     // §FS-fmt.6.3: every anchor the link pass writes names its heading as this
     // run leaves it, so the heading lines are settled before the first is written.
     let own_settled = match (opts.settled, findings) {
@@ -235,30 +267,6 @@ pub(super) fn plan_tree<'a>(
         _ => SettledHeadings::default(),
     };
     let settled = opts.settled.unwrap_or(&own_settled);
-    // §FS-fmt.3.1: the paths this walk could not read, rendered here while the
-    // config that names them is at hand — the same account `check` owes of the
-    // tree it walks (§FS-check.2.4).
-
-    // §FS-fmt.7.2, §FS-declarations.e2e-case.failure: a run that read the declaration set met
-    // every case and refused on a bad one; any other reads the cases `check` reads on this scope.
-    let unread = if findings.is_some() {
-        std::mem::take(&mut walked.errors)
-    } else {
-        let report_scope = scope
-            .map(|path| path_report_scope(config.schema(), config.frame(), path, explicit_scope))
-            .transpose()?
-            .flatten();
-        let narrow =
-            |cases, names: &_| partition_scan_failures(cases, names, report_scope.as_ref()).0;
-        with_e2e_case_failures(
-            config.schema(),
-            config.frame(),
-            scope,
-            explicit_scope,
-            &mut walked,
-            narrow,
-        )
-    };
     let scan_errors: Vec<ApiScanError> = unread
         .iter()
         .map(|error| api_scan_error(opts.render.frame(), error))
@@ -441,6 +449,26 @@ pub(super) fn plan_tree<'a>(
         root_scope: walked.root_scope,
         read,
     })
+}
+
+/// The failures a run that read no declaration set reports for one scope: the walk's,
+/// with the E2E cases `check` reads on that scope beside them (§FS-fmt.7.2).
+fn unread_without_findings(
+    config: &Config,
+    scope: &Path,
+    explicit_scope: bool,
+    walked: &mut WalkedTree,
+) -> Result<Vec<ScanError>> {
+    let report_scope = path_report_scope(config.schema(), config.frame(), scope, explicit_scope)?;
+    let narrow = |cases, names: &_| partition_scan_failures(cases, names, report_scope.as_ref()).0;
+    Ok(with_e2e_case_failures(
+        config.schema(),
+        config.frame(),
+        Some(scope),
+        explicit_scope,
+        walked,
+        narrow,
+    ))
 }
 
 /// `fmt`'s one line about a file two names read differently (§FS-fmt.2.3.2): it replaces the
