@@ -9,6 +9,7 @@ use std::path::PathBuf;
 use super::walk_failures::{one_report_per_entry, sort_failures};
 use super::walk_order::sort_paths;
 use super::walk_reporting::WalkedTree;
+use crate::model::sort_path_key;
 use crate::sources::physical_path_key;
 
 /// One walk listing every file the given walks list, once each (§FS-fmt.1.1).
@@ -75,13 +76,28 @@ pub(crate) fn walk_union(mut walks: Vec<WalkedTree>) -> WalkedTree {
     union.folder_names.dedup();
     sort_paths(&mut union.e2e_cases);
     union.e2e_cases.dedup();
+    // §FS-fmt.1.1: the lists that reach a warning sort by the name they report, so the
+    // warnings come in one order whatever order the paths were given in.
+    union
+        .unread_roots
+        .sort_by_cached_key(|row| (sort_path_key(&row.config), row.line, row.written.clone()));
     dedup_unordered(&mut union.unread_roots);
+    union.reading_conflicts.sort_by_cached_key(|conflict| {
+        conflict
+            .names
+            .iter()
+            .map(|name| sort_path_key(name))
+            .collect::<Vec<_>>()
+    });
     dedup_unordered(&mut union.reading_conflicts);
+    union
+        .reading_moves
+        .sort_by_cached_key(|moved| sort_path_key(&moved.file));
     dedup_unordered(&mut union.reading_moves);
     union
 }
 
-/// Drops every repeat of an entry, keeping the first, for the lists with no order of their own.
+/// Drops every repeat of an entry, keeping the first.
 fn dedup_unordered<T: PartialEq>(items: &mut Vec<T>) {
     let mut seen: Vec<T> = Vec::with_capacity(items.len());
     for item in items.drain(..) {

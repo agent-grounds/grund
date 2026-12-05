@@ -11,9 +11,6 @@
 //! featureless build can re-link (§AR-ci.3.3.1). The file-read observer is the third counter the
 //! feature compiles in (§AR-ci.3.3): `GRUND_TEST_FILE_READ_LOG` names a file that gets one line per
 //! read of a file's text, the path the read was given.
-//!
-//! Both tests are red until #1500: today the 2- and 52-path runs exit `2` with
-//! `error: fmt takes at most one path argument`, and no build writes the file-read log yet.
 
 use std::fs;
 use std::path::{Path, PathBuf};
