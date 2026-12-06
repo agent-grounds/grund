@@ -13,7 +13,8 @@ quotes the definition from Andrea Kohlhase, Michael Kohlhase and Christoph Lange
 representation is flexiform when it "can contain informal (i.e., appealing to a human
 reader) and formal (i.e., supporting syntax-driven reasoning processes) components or
 both". Michael Kohlhase's *The Flexiformalist Manifesto*, SYNASC 2012, pages 30–35, DOI
-10.1109/SYNASC.2012.78 ([record](https://cris.fau.de/publications/106181724/)), states the
+10.1109/SYNASC.2012.78
+([author's copy](https://kwarc.info/people/mkohlhase/papers/synasc13.pdf)), states the
 program.
 
 *Dimensions of Formality: A Case Study for MKM in Software Engineering*, by Andrea
