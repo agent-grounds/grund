@@ -20,8 +20,9 @@ program.
 *Dimensions of Formality: A Case Study for MKM in Software Engineering*, by Andrea
 Kohlhase, Michael Kohlhase and Christoph Lange, MKM 2010, pages 355–369, DOI
 10.1007/978-3-642-14128-7_31 ([arXiv:1004.5071](https://arxiv.org/abs/1004.5071),
-[record](https://cris.fau.de/publications/106429884/)), applies the question to the
-documents of a software engineering project. It does not use the word "flexiformal".
+[Springer](https://link.springer.com/chapter/10.1007/978-3-642-14128-7_31)), applies the
+question to the documents of a software engineering project. It does not use the word
+"flexiformal".
 
 sTeX, Kohlhase's semantic LaTeX ([source](https://github.com/slatex/sTeX)), is the closest system
 in mechanism: a symbol is declared, a reference names it, and a reference to a symbol that
